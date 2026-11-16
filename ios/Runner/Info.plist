@@ -26,6 +26,10 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Cilt lekesinin fotoğrafını çekip ön tarama yapmak için kamerayı kullanıyoruz.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Galeriden seçtiğin fotoğrafla ön tarama yapmak için fotoğraflarına erişiyoruz.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
