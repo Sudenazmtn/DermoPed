@@ -1,0 +1,25 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Dermi (örnek veri / mock)",
+      "request": "launch",
+      "type": "dart"
+    },
+    {
+      "name": "Dermi (emülatör + gerçek model)",
+      "request": "launch",
+      "type": "dart",
+      "args": ["--dart-define=USE_MOCK=false"]
+    },
+    {
+      "name": "Dermi (gerçek telefon + gerçek model)",
+      "request": "launch",
+      "type": "dart",
+      "args": [
+        "--dart-define=USE_MOCK=false",
+        "--dart-define=API_BASE_URL=http://BILGISAYAR_IP:8000"
+      ]
+    }
+  ]
+}

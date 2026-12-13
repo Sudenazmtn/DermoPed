@@ -19,12 +19,20 @@ class AppConstants {
   static const String predictPath = '/predict';
   static const int httpOk = 200;
 
-  /// Model hazır olana kadar true: sunucuya gitmeden örnek sonuç döner.
-  static const bool useMock = true;
+  /// Varsayılan true: sunucuya gitmeden örnek sonuç döner (herkesin makinesinde çalışır).
+  /// Gerçek modeli denemek için: --dart-define=USE_MOCK=false
+  static const bool useMock = bool.fromEnvironment(
+    'USE_MOCK',
+    defaultValue: true,
+  );
 
-  /// Android emülatöründe bilgisayarın localhost'u 10.0.2.2'dir.
-  /// Gerçek telefonda bilgisayarın yerel IP'sini yaz (ör. http://192.168.1.20:8000).
-  static const String baseUrl = 'http://10.0.2.2:8000';
+  /// Varsayılan: Android emülatöründe bilgisayarın localhost'u 10.0.2.2'dir.
+  /// Gerçek telefonda bilgisayarın yerel IP'siyle çalıştır:
+  /// --dart-define=API_BASE_URL=http://192.168.1.20:8000
+  static const String baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'http://10.0.2.2:8000',
+  );
 
   static const List<String> statPlaceholders = ['—', '—', '—'];
 }
