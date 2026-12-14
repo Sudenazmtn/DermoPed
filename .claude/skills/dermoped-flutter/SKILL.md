@@ -59,7 +59,7 @@ Görev bir dosyayı, sınıfı, token'ı ya da anahtarı yeniden adlandırıyor 
 | Linter | `flutter_lints` |
 | Code generation | `build_runner` (freezed, json_serializable, go_router_builder) + `easy_localization:generate` |
 
-**Yeni paket eklemek** bir mimari karardır: önce proje sahibine sorulur. İstisna: README "Yapılacaklar"daki kalıcı geçmiş paketi (`hive` / `shared_preferences`), o iş yapılırken eklenebilir.
+**Yeni paket eklemek** bir mimari karardır: önce proje sahibine sorulur. (`path_provider` kalıcı geçmiş için bu şekilde eklendi.)
 
 ---
 
@@ -182,7 +182,7 @@ View ve widget'lar **yalnızca** gösterir ve cubit metodunu çağırır:
 
 ## 12. Test
 
-`test/widget_test.dart` saf mantığı test eder: `conditions`, `QualityReport` getter'ları, `ApiService.parse`, `ErrorMessageMapper.keyFor`, `HistoryCubit` + `HistoryState` filtreleri.
+`test/widget_test.dart` saf mantığı test eder: `conditions`, `QualityReport` getter'ları, `ApiService.parse`, `ErrorMessageMapper.keyFor`, `HistoryCubit` + `HistoryState` filtreleri. `test/history_storage_test.dart` geçici klasörle `HistoryStorageService` (kaydet/oku, bozuk dosya, eksik fotoğraf, dosya temizliği) ve kalıcı `HistoryCubit` (yeniden açılış, `clear`, 50 sınırı) test eder.
 
 - `product/models/`, `product/services/` (ayrıştırma), `utils/` ya da bir cubit'in **saf** mantığı değişirse test eklenir/güncellenir.
 - Çeviri gerektiren getter'lar **anahtar** döner (`badgeKey`), test anahtarı karşılaştırır; `.tr()` yalnızca widget'ta çağrılır.
@@ -227,6 +227,7 @@ Değişikliğe göre elle denenecek akışlar (mock modda):
 - Home → Capture → (tek bayt sayılı görsel) Quality → "Yeniden çek" (Capture'da Netlik turuncu) / "Yine de devam et"
 - Result: Fotoğraf / Isı haritası, "örnek veri" etiketi, "Kaydet" ↔ "Kaydedildi", "Yeni tarama"
 - History: boş durum, "Tamamlanmadı" satırı → Quality → "Yeniden çek" → Capture; filtreler; alt menü
+- History kalıcılık: tarama yap → uygulamayı tamamen kapat / aç (geçmiş duruyor); satırı sola kaydır (siliniyor, açılışta da yok); çöp kutusu → "Vazgeç" / "Sil" (boşalınca ikon kayboluyor)
 - Capture: kamera çevirme, seçim iptali (ekran takılmıyor), hata snackbar'ı
 
 > Mock modda kalite sonucu görüntünün bayt sayısına göre değişir (`sharpnessOk: imageBytes.length.isEven`).

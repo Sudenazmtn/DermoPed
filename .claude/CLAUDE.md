@@ -46,7 +46,7 @@ lib/
     │   ├── router/                # app_router.dart, app_routes.dart (+ .g.dart)
     │   └── theme/app_theme.dart
     ├── models/                    # ClassScore, QualityReport, ScanResult, HistoryEntry, ConditionInfo
-    ├── services/                  # ApiService, ImagePickerService
+    ├── services/                  # ApiService, ImagePickerService, HistoryStorageService
     └── utils/
         ├── constants/             # AppConstants + token sınıfları
         ├── enums/                 # ViewStatus, HistoryFilter
@@ -69,6 +69,7 @@ Home ──► Capture ──(kalite uygun)──► Result ──► Info
 
 - Analiz edilen her tarama `HistoryCubit`'e yazılır; kalite düşükse "Tamamlanmadı", "Yine de devam et" ile tamamlanır.
 - Result'taki **Kaydet** ve Info'daki yer imi `HistoryCubit.toggleSaved`; History'de **Tümü / Bu hafta / Kaydedilenler** filtreleri.
+- Geçmiş **yalnızca cihazda** kalıcıdır (`HistoryStorageService`, en fazla `AppConstants.historyLimit`); History'de satır sola kaydırılınca silinir, başlıktaki çöp kutusu onayla tümünü temizler.
 - Ekran tasarımlarının kaynağı: claude.ai'daki "DermoPed App Ekranları" tasarım tuvali (6 artboard).
 
 ---
@@ -93,4 +94,4 @@ flutter run
 
 ## Açık İşler
 
-README'deki "Yapılacaklar" listesi güncel kaynaktır: FastAPI sunucusu, `modelStats` sayıları, kalıcı geçmiş.
+README'deki "Yapılacaklar" listesi güncel kaynaktır: FastAPI sunucusu, `modelStats` sayıları.
