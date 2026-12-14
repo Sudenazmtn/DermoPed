@@ -17,7 +17,11 @@ final class HistoryCubit extends Cubit<HistoryState> {
     emit(
       state.copyWith(
         items: [
-          HistoryEntry(result: result, completed: completed),
+          HistoryEntry(
+            id: HistoryEntry.idOf(result),
+            result: result,
+            completed: completed,
+          ),
           ...state.items,
         ],
       ),

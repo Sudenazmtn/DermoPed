@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$HistoryEntry {
 
- ScanResult get result; bool get completed; bool get saved;
+ String get id; ScanResult get result; bool get completed; bool get saved;
 /// Create a copy of HistoryEntry
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $HistoryEntryCopyWith<HistoryEntry> get copyWith => _$HistoryEntryCopyWithImpl<H
 @override
 bool operator ==(Object other) {
   final _this = this as HistoryEntry;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HistoryEntry&&(identical(other.result, _this.result) || other.result == _this.result)&&(identical(other.completed, _this.completed) || other.completed == _this.completed)&&(identical(other.saved, _this.saved) || other.saved == _this.saved));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HistoryEntry&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.result, _this.result) || other.result == _this.result)&&(identical(other.completed, _this.completed) || other.completed == _this.completed)&&(identical(other.saved, _this.saved) || other.saved == _this.saved));
 }
 
 
 @override
 int get hashCode {
   final _this = this as HistoryEntry;
-  return Object.hash(runtimeType,_this.result,_this.completed,_this.saved);
+  return Object.hash(runtimeType,_this.id,_this.result,_this.completed,_this.saved);
 }
 
 @override
 String toString() {
   final _this = this as HistoryEntry;
-  return 'HistoryEntry(result: ${_this.result}, completed: ${_this.completed}, saved: ${_this.saved})';
+  return 'HistoryEntry(id: ${_this.id}, result: ${_this.result}, completed: ${_this.completed}, saved: ${_this.saved})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $HistoryEntryCopyWith<$Res>  {
   factory $HistoryEntryCopyWith(HistoryEntry value, $Res Function(HistoryEntry) _then) = _$HistoryEntryCopyWithImpl;
 @useResult
 $Res call({
- ScanResult result, bool completed, bool saved
+ String id, ScanResult result, bool completed, bool saved
 });
 
 
@@ -68,9 +68,10 @@ class _$HistoryEntryCopyWithImpl<$Res>
 
 /// Create a copy of HistoryEntry
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? result = null,Object? completed = null,Object? saved = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? result = null,Object? completed = null,Object? saved = null,}) {
   return _then(HistoryEntry(
-result: null == result ? _self.result : result // ignore: cast_nullable_to_non_nullable
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,result: null == result ? _self.result : result // ignore: cast_nullable_to_non_nullable
 as ScanResult,completed: null == completed ? _self.completed : completed // ignore: cast_nullable_to_non_nullable
 as bool,saved: null == saved ? _self.saved : saved // ignore: cast_nullable_to_non_nullable
 as bool,
@@ -167,10 +168,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ScanResult result,  bool completed,  bool saved)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  ScanResult result,  bool completed,  bool saved)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _HistoryEntry() when $default != null:
-return $default(_that.result,_that.completed,_that.saved);case _:
+return $default(_that.id,_that.result,_that.completed,_that.saved);case _:
   return orElse();
 
 }
@@ -188,10 +189,10 @@ return $default(_that.result,_that.completed,_that.saved);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ScanResult result,  bool completed,  bool saved)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  ScanResult result,  bool completed,  bool saved)  $default,) {final _that = this;
 switch (_that) {
 case _HistoryEntry():
-return $default(_that.result,_that.completed,_that.saved);case _:
+return $default(_that.id,_that.result,_that.completed,_that.saved);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -208,10 +209,10 @@ return $default(_that.result,_that.completed,_that.saved);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ScanResult result,  bool completed,  bool saved)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  ScanResult result,  bool completed,  bool saved)?  $default,) {final _that = this;
 switch (_that) {
 case _HistoryEntry() when $default != null:
-return $default(_that.result,_that.completed,_that.saved);case _:
+return $default(_that.id,_that.result,_that.completed,_that.saved);case _:
   return null;
 
 }
@@ -223,9 +224,10 @@ return $default(_that.result,_that.completed,_that.saved);case _:
 
 
 class _HistoryEntry implements HistoryEntry {
-  const _HistoryEntry({required this.result, this.completed = false, this.saved = false});
+  const _HistoryEntry({required this.id, required this.result, this.completed = false, this.saved = false});
   
 
+@override final  String id;
 @override final  ScanResult result;
 @override@JsonKey() final  bool completed;
 @override@JsonKey() final  bool saved;
@@ -240,18 +242,18 @@ _$HistoryEntryCopyWith<_HistoryEntry> get copyWith => __$HistoryEntryCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _HistoryEntry&&(identical(other.result, result) || other.result == result)&&(identical(other.completed, completed) || other.completed == completed)&&(identical(other.saved, saved) || other.saved == saved));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _HistoryEntry&&(identical(other.id, id) || other.id == id)&&(identical(other.result, result) || other.result == result)&&(identical(other.completed, completed) || other.completed == completed)&&(identical(other.saved, saved) || other.saved == saved));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,result,completed,saved);
+    return Object.hash(runtimeType,id,result,completed,saved);
 }
 
 @override
 String toString() {
-    return 'HistoryEntry(result: $result, completed: $completed, saved: $saved)';
+    return 'HistoryEntry(id: $id, result: $result, completed: $completed, saved: $saved)';
 }
 
 
@@ -262,7 +264,7 @@ abstract mixin class _$HistoryEntryCopyWith<$Res> implements $HistoryEntryCopyWi
   factory _$HistoryEntryCopyWith(_HistoryEntry value, $Res Function(_HistoryEntry) _then) = __$HistoryEntryCopyWithImpl;
 @override @useResult
 $Res call({
- ScanResult result, bool completed, bool saved
+ String id, ScanResult result, bool completed, bool saved
 });
 
 
@@ -279,9 +281,10 @@ class __$HistoryEntryCopyWithImpl<$Res>
 
 /// Create a copy of HistoryEntry
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? result = null,Object? completed = null,Object? saved = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? result = null,Object? completed = null,Object? saved = null,}) {
   return _then(_HistoryEntry(
-result: null == result ? _self.result : result // ignore: cast_nullable_to_non_nullable
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,result: null == result ? _self.result : result // ignore: cast_nullable_to_non_nullable
 as ScanResult,completed: null == completed ? _self.completed : completed // ignore: cast_nullable_to_non_nullable
 as bool,saved: null == saved ? _self.saved : saved // ignore: cast_nullable_to_non_nullable
 as bool,
