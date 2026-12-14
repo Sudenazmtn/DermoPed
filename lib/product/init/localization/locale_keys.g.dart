@@ -7,6 +7,8 @@ abstract class LocaleKeys {
   static const common_newScan = 'common_newScan';
   static const common_save = 'common_save';
   static const common_saved = 'common_saved';
+  static const common_delete = 'common_delete';
+  static const common_cancel = 'common_cancel';
   static const common_disclaimer = 'common_disclaimer';
   static const common_datasetSource = 'common_datasetSource';
   static const common_monthJan = 'common_monthJan';
@@ -101,6 +103,9 @@ abstract class LocaleKeys {
   static const history_navHome = 'history_navHome';
   static const history_navScan = 'history_navScan';
   static const history_navHistory = 'history_navHistory';
+  static const history_clearTooltip = 'history_clearTooltip';
+  static const history_clearTitle = 'history_clearTitle';
+  static const history_clearBody = 'history_clearBody';
   static const errors_timeout = 'errors_timeout';
   static const errors_network = 'errors_network';
   static const errors_server = 'errors_server';
