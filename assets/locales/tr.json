@@ -3,6 +3,8 @@
   "common_newScan": "Yeni tarama",
   "common_save": "Kaydet",
   "common_saved": "Kaydedildi",
+  "common_delete": "Sil",
+  "common_cancel": "Vazgeç",
   "common_disclaimer": "Eğitim amaçlı proje · Tıbbi tanı yerine geçmez",
   "common_datasetSource": "Kaynak: DermoPed veri seti (CC BY 4.0)",
   "common_monthJan": "Oca",
@@ -103,6 +105,9 @@
   "history_navHome": "Ana sayfa",
   "history_navScan": "Tara",
   "history_navHistory": "Geçmiş",
+  "history_clearTooltip": "Geçmişi temizle",
+  "history_clearTitle": "Tüm geçmiş silinsin mi?",
+  "history_clearBody": "Bütün taramalar ve fotoğrafları bu cihazdan silinecek. Bu işlem geri alınamaz.",
 
   "errors_timeout": "Analiz çok uzun sürdü, tekrar dene.",
   "errors_network": "Sunucuya ulaşılamadı. İnternetini kontrol edip tekrar dene.",

@@ -12,6 +12,12 @@ class AppConstants {
   static const int weekDays = 7;
   static const int percentScale = 100;
 
+  /// Cihazda tutulan en fazla tarama; aşılınca kaydedilmemiş en eski silinir.
+  static const int historyLimit = 50;
+
+  /// Geçmişin saklandığı klasör (uygulama belge klasörünün altında).
+  static const String historyFolder = 'history';
+
   static const int imageMaxWidth = 1024;
   static const int imageQuality = 90;
   static const String uploadFieldName = 'file';

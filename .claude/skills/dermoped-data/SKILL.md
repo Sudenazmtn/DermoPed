@@ -17,9 +17,10 @@ Bu skill `dermoped-flutter` çekirdek kurallarının parçasıdır; çekirdek ku
 
 | Katman | Dosya | Görev |
 |---|---|---|
-| DI | `lib/product/init/di/di_manager.dart` | Tek erişim noktası: `DIManager.apiService`, `.imagePickerService`, `.historyCubit` |
+| DI | `lib/product/init/di/di_manager.dart` | Tek erişim noktası: `DIManager.apiService`, `.imagePickerService`, `.historyStorageService`, `.historyCubit` |
 | Sunucu | `lib/product/services/api_service.dart` | Görüntüyü gönderir, cevabı `ScanResult`'a çevirir. `http` yalnızca burada |
 | Kamera / galeri | `lib/product/services/image_picker_service.dart` | `image_picker` yalnızca burada; iptalde `null` |
+| Geçmiş deposu | `lib/product/services/history_storage_service.dart` | `load` / `save`; uygulama belge klasöründe `history/`: `<id>_image.jpg`, `<id>_heat.png` + `history.json`. `path_provider` yalnızca burada |
 | Modeller | `lib/product/models/` | freezed: `ClassScore`, `QualityReport` (json), `ScanResult`, `HistoryEntry`; `ConditionInfo` (anahtar tutar) |
 | Statik içerik | `lib/product/data/conditions.dart` | `allConditions`, `conditionOf(key)`, `modelStats` |
 | Hata | `lib/product/utils/error/` | `ApiException`, `ErrorMessageMapper` |
@@ -121,13 +122,17 @@ final class XCubit extends Cubit<XState> {
 
 - `add(result, completed:)` en yeniyi başa ekler; `complete(result)`, `toggleSaved(result)` kaydı **nesne kimliğiyle** (`identical`) bulur; `setFilter(filter)`.
 - `HistoryState.filtered({now})` hafta filtresinde `AppConstants.weekDays`; `entryOf`, `isSaved`, `emptyKey`.
-- Bellekte; uygulama kapanınca silinir. Kalıcı hale getirme (README "Yapılacaklar"): `hive` / `shared_preferences`; görüntü baytları dahil **yalnızca cihazda** (`dermoped-flutter` § 7.6). Cubit API'si aynı kalır ki ekranlar değişmesin; silme/temizleme de eklenir.
+- `remove(result)` tek kaydı, `clear()` hepsini siler (dosyalarıyla birlikte).
+- **Kalıcı, yalnızca cihazda** (`dermoped-flutter` § 7.6): cubit DI'da `HistoryCubit(storage: HistoryStorageService)` ile kurulur, `main.dart` açılışta `load()` çağırır; her değişiklik sırayla `save` edilir. `storage` verilmeyen cubit (testler) yalnızca bellekte çalışır. Mock (`isSample`) sonuçlar da saklanır.
+- `HistoryEntry.id` (`HistoryEntry.idOf`: tarama zamanı, mikrosaniye) kaydı dosyalarına bağlar.
+- Sınır `AppConstants.historyLimit` (50): aşılınca kaydedilmemiş en eski tarama, hepsi kaydedilmişse en eskisi atılır; yeni eklenen hiç atılmaz.
+- Disk hatası cubit'te yalnızca `debugPrint`; kullanıcıya mesaj gösterilmez, bellekteki geçmiş çalışmaya devam eder.
 
 ### 11.6 Hata Yönetimi
 
 | Katman | Kural |
 |---|---|
-| Servis | Hata **yutmaz**: ağ hatası, zaman aşımı, 200 dışı durum, bozuk JSON yukarı fırlar. `null` yalnızca "kullanıcı iptal etti" (`ImagePickerService.pick`) |
+| Servis | Hata **yutmaz**: ağ hatası, zaman aşımı, 200 dışı durum, bozuk JSON yukarı fırlar. `null` yalnızca "kullanıcı iptal etti" (`ImagePickerService.pick`). İstisna: `HistoryStorageService.load` bozuk `history.json`'da boş liste döner, bozuk ya da fotoğrafı eksik kaydı atlar |
 | Cubit | `on Object catch (e, st)` → `debugPrint` → `errorMessage = ErrorMessageMapper.fromException(e)` |
 | View | `BlocListener` (`listenWhen` errorMessage değişimi) → `AppSnackBar.error(context, state.errorMessage!)` |
 | Mesaj | `ErrorMessageMapper.keyFor`: `TimeoutException` → `errors_timeout`, `http.ClientException` → `errors_network`, `ApiException` → `errors_server`, `FormatException` / `TypeError` → `errors_badResponse`, `PlatformException` → `errors_permission`, `UnimplementedError` / `StateError` → `errors_noCamera`, diğer → `errors_unknown`. Ham exception (`'$e'`) kullanıcıya **hiç** gösterilmez |

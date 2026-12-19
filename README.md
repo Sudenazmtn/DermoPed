@@ -31,7 +31,7 @@ lib/
     data/conditions.dart      9 sınıf (anahtar + LocaleKeys) ve modelStats
     init/                     di/, localization/, router/, theme/
     models/                   ClassScore, QualityReport, ScanResult, HistoryEntry
-    services/                 ApiService (mock / gerçek), ImagePickerService
+    services/                 ApiService (mock / gerçek), ImagePickerService, HistoryStorageService (cihazda geçmiş)
     utils/                    constants/, enums/, error/, formatters/
 assets/locales/tr.json        tüm kullanıcı metinleri
 ```
@@ -57,6 +57,6 @@ Sınıf adları veri setindeki klasör adlarıyla aynı olmalı (ör. `viral_exa
 
 - [ ] FastAPI sunucusu (`/predict`) ve gerçek model
 - [ ] Bilgi kartındaki sayılar: `modelStats` (product/data/conditions.dart)
-- [ ] Geçmişi kalıcı yapmak (hive / shared_preferences)
+- [x] Geçmişi kalıcı yapmak: cihazda dosya olarak (`HistoryStorageService`, en fazla 50 tarama)
 - [x] iOS için Info.plist kamera ve galeri izin metinleri
 - [x] Android'de http (https olmayan) sunucu için `usesCleartextTraffic`
