@@ -8,11 +8,12 @@ import '../../../product/init/router/app_routes.dart';
 import '../../../product/utils/constants/app_colors.dart';
 import '../../../product/utils/constants/app_paddings.dart';
 import '../../../product/utils/constants/app_sizes.dart';
+import '../cubit/camera_cubit.dart';
 import '../cubit/capture_cubit.dart';
 import '../cubit/capture_state.dart';
 import '../widget/capture_controls.dart';
 import '../widget/capture_preview.dart';
-import '../widget/capture_tip.dart';
+import '../widget/capture_tray.dart';
 
 /// 2 · Fotoğraf çek
 final class CaptureView extends StatelessWidget {
@@ -20,15 +21,53 @@ final class CaptureView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => CaptureCubit(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => CaptureCubit()),
+        BlocProvider(create: (_) => CameraCubit()),
+      ],
       child: const _CaptureBody(),
     );
   }
 }
 
-final class _CaptureBody extends StatelessWidget {
+final class _CaptureBody extends StatefulWidget {
   const _CaptureBody();
+
+  @override
+  State<_CaptureBody> createState() => _CaptureBodyState();
+}
+
+/// Kamerayı yalnızca bu ekran görünürken açık tutar: üstüne başka ekran
+/// açılınca ya da uygulama arka plana geçince kapanır.
+final class _CaptureBodyState extends State<_CaptureBody> {
+  late final AppLifecycleListener _lifecycle;
+  bool _onTop = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onHide: () => context.read<CameraCubit>().stop(),
+      onShow: () {
+        if (_onTop) context.read<CameraCubit>().start();
+      },
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _onTop = ModalRoute.isCurrentOf(context) ?? true;
+    final camera = context.read<CameraCubit>();
+    _onTop ? camera.start() : camera.stop();
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   void _onState(BuildContext context, CaptureState state) {
     final message = state.errorMessage;
@@ -62,7 +101,7 @@ final class _CaptureBody extends StatelessWidget {
                 SizedBox(height: AppSizes.xxxl),
                 Expanded(child: CapturePreview()),
                 SizedBox(height: AppSizes.xxxl),
-                CaptureTip(),
+                CaptureTray(),
                 SizedBox(height: AppSizes.mega),
                 CaptureControls(),
               ],

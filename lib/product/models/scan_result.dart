@@ -16,14 +16,28 @@ abstract class ScanResult with _$ScanResult {
     required QualityReport quality,
     required DateTime time,
 
-    /// Grad-CAM ısı haritası (PNG). Sunucu göndermezse null.
+    /// İlk fotoğrafın ısı haritası (PNG). Sunucu göndermezse null.
     Uint8List? heatmap,
 
     /// Mock moddan gelen örnek sonuç; arayüzde "örnek veri" etiketi gösterilir.
     @Default(false) bool isSample,
+
+    /// Modelin en yüksek olasılığı düşük; sonuç ekranı "emin değil" der.
+    @Default(false) bool isUncertain,
+
+    /// Sonucun kaç fotoğrafın ortalaması olduğu.
+    @Default(1) int photoCount,
+
+    /// İlk fotoğraf dışında eklenenler; eski kayıtlarda boştur.
+    @Default(<Uint8List>[]) List<Uint8List> extraImages,
   }) = _ScanResult;
 
   const ScanResult._();
+
+  /// Taramanın bütün fotoğrafları, ekleniş sırasıyla.
+  List<Uint8List> get photos => [imageBytes, ...extraImages];
+
+  bool get isAverage => photoCount > 1;
 
   ClassScore get best => top3.first;
 

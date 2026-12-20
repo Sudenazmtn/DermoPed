@@ -15,7 +15,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CaptureState {
 
- ViewStatus get status; bool get frontCamera;/// Son analiz edilen fotoğraf; önizlemede kalite durumuyla gösterilir.
+ ViewStatus get status;/// Henüz analiz edilmemiş fotoğraflar (aynı lekenin, en fazla
+/// `AppConstants.maxPhotos`).
+ List<Uint8List> get photos;/// Son analiz edilen fotoğraf; önizlemede kalite durumuyla gösterilir.
  ScanResult? get last;/// Yeni biten analiz; view bunu görünce ilgili ekrana gider ve tüketir.
  ScanResult? get pending; String? get errorMessage;
 /// Create a copy of CaptureState
@@ -29,20 +31,20 @@ $CaptureStateCopyWith<CaptureState> get copyWith => _$CaptureStateCopyWithImpl<C
 @override
 bool operator ==(Object other) {
   final _this = this as CaptureState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CaptureState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.frontCamera, _this.frontCamera) || other.frontCamera == _this.frontCamera)&&(identical(other.last, _this.last) || other.last == _this.last)&&(identical(other.pending, _this.pending) || other.pending == _this.pending)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CaptureState&&(identical(other.status, _this.status) || other.status == _this.status)&&const DeepCollectionEquality().equals(other.photos, _this.photos)&&(identical(other.last, _this.last) || other.last == _this.last)&&(identical(other.pending, _this.pending) || other.pending == _this.pending)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage));
 }
 
 
 @override
 int get hashCode {
   final _this = this as CaptureState;
-  return Object.hash(runtimeType,_this.status,_this.frontCamera,_this.last,_this.pending,_this.errorMessage);
+  return Object.hash(runtimeType,_this.status,const DeepCollectionEquality().hash(_this.photos),_this.last,_this.pending,_this.errorMessage);
 }
 
 @override
 String toString() {
   final _this = this as CaptureState;
-  return 'CaptureState(status: ${_this.status}, frontCamera: ${_this.frontCamera}, last: ${_this.last}, pending: ${_this.pending}, errorMessage: ${_this.errorMessage})';
+  return 'CaptureState(status: ${_this.status}, photos: ${_this.photos}, last: ${_this.last}, pending: ${_this.pending}, errorMessage: ${_this.errorMessage})';
 }
 
 
@@ -53,7 +55,7 @@ abstract mixin class $CaptureStateCopyWith<$Res>  {
   factory $CaptureStateCopyWith(CaptureState value, $Res Function(CaptureState) _then) = _$CaptureStateCopyWithImpl;
 @useResult
 $Res call({
- ViewStatus status, bool frontCamera, ScanResult? last, ScanResult? pending, String? errorMessage
+ ViewStatus status, List<Uint8List> photos, ScanResult? last, ScanResult? pending, String? errorMessage
 });
 
 
@@ -70,11 +72,11 @@ class _$CaptureStateCopyWithImpl<$Res>
 
 /// Create a copy of CaptureState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? frontCamera = null,Object? last = freezed,Object? pending = freezed,Object? errorMessage = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? photos = null,Object? last = freezed,Object? pending = freezed,Object? errorMessage = freezed,}) {
   return _then(CaptureState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as ViewStatus,frontCamera: null == frontCamera ? _self.frontCamera : frontCamera // ignore: cast_nullable_to_non_nullable
-as bool,last: freezed == last ? _self.last : last // ignore: cast_nullable_to_non_nullable
+as ViewStatus,photos: null == photos ? _self.photos : photos // ignore: cast_nullable_to_non_nullable
+as List<Uint8List>,last: freezed == last ? _self.last : last // ignore: cast_nullable_to_non_nullable
 as ScanResult?,pending: freezed == pending ? _self.pending : pending // ignore: cast_nullable_to_non_nullable
 as ScanResult?,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
 as String?,
@@ -186,10 +188,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ViewStatus status,  bool frontCamera,  ScanResult? last,  ScanResult? pending,  String? errorMessage)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ViewStatus status,  List<Uint8List> photos,  ScanResult? last,  ScanResult? pending,  String? errorMessage)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CaptureState() when $default != null:
-return $default(_that.status,_that.frontCamera,_that.last,_that.pending,_that.errorMessage);case _:
+return $default(_that.status,_that.photos,_that.last,_that.pending,_that.errorMessage);case _:
   return orElse();
 
 }
@@ -207,10 +209,10 @@ return $default(_that.status,_that.frontCamera,_that.last,_that.pending,_that.er
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ViewStatus status,  bool frontCamera,  ScanResult? last,  ScanResult? pending,  String? errorMessage)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ViewStatus status,  List<Uint8List> photos,  ScanResult? last,  ScanResult? pending,  String? errorMessage)  $default,) {final _that = this;
 switch (_that) {
 case _CaptureState():
-return $default(_that.status,_that.frontCamera,_that.last,_that.pending,_that.errorMessage);case _:
+return $default(_that.status,_that.photos,_that.last,_that.pending,_that.errorMessage);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -227,10 +229,10 @@ return $default(_that.status,_that.frontCamera,_that.last,_that.pending,_that.er
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ViewStatus status,  bool frontCamera,  ScanResult? last,  ScanResult? pending,  String? errorMessage)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ViewStatus status,  List<Uint8List> photos,  ScanResult? last,  ScanResult? pending,  String? errorMessage)?  $default,) {final _that = this;
 switch (_that) {
 case _CaptureState() when $default != null:
-return $default(_that.status,_that.frontCamera,_that.last,_that.pending,_that.errorMessage);case _:
+return $default(_that.status,_that.photos,_that.last,_that.pending,_that.errorMessage);case _:
   return null;
 
 }
@@ -241,12 +243,22 @@ return $default(_that.status,_that.frontCamera,_that.last,_that.pending,_that.er
 /// @nodoc
 
 
-class _CaptureState implements CaptureState {
-  const _CaptureState({this.status = ViewStatus.initial, this.frontCamera = false, this.last, this.pending, this.errorMessage});
+class _CaptureState extends CaptureState {
+  const _CaptureState({this.status = ViewStatus.initial,  List<Uint8List> photos = const <Uint8List>[], this.last, this.pending, this.errorMessage}): _photos = photos,super._();
   
 
 @override@JsonKey() final  ViewStatus status;
-@override@JsonKey() final  bool frontCamera;
+/// Henüz analiz edilmemiş fotoğraflar (aynı lekenin, en fazla
+/// `AppConstants.maxPhotos`).
+ final  List<Uint8List> _photos;
+/// Henüz analiz edilmemiş fotoğraflar (aynı lekenin, en fazla
+/// `AppConstants.maxPhotos`).
+@override@JsonKey() List<Uint8List> get photos {
+  if (_photos is EqualUnmodifiableListView) return _photos;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_photos);
+}
+
 /// Son analiz edilen fotoğraf; önizlemede kalite durumuyla gösterilir.
 @override final  ScanResult? last;
 /// Yeni biten analiz; view bunu görünce ilgili ekrana gider ve tüketir.
@@ -263,18 +275,18 @@ _$CaptureStateCopyWith<_CaptureState> get copyWith => __$CaptureStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CaptureState&&(identical(other.status, status) || other.status == status)&&(identical(other.frontCamera, frontCamera) || other.frontCamera == frontCamera)&&(identical(other.last, last) || other.last == last)&&(identical(other.pending, pending) || other.pending == pending)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CaptureState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.photos, _photos)&&(identical(other.last, last) || other.last == last)&&(identical(other.pending, pending) || other.pending == pending)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,status,frontCamera,last,pending,errorMessage);
+    return Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_photos),last,pending,errorMessage);
 }
 
 @override
 String toString() {
-    return 'CaptureState(status: $status, frontCamera: $frontCamera, last: $last, pending: $pending, errorMessage: $errorMessage)';
+    return 'CaptureState(status: $status, photos: $photos, last: $last, pending: $pending, errorMessage: $errorMessage)';
 }
 
 
@@ -285,7 +297,7 @@ abstract mixin class _$CaptureStateCopyWith<$Res> implements $CaptureStateCopyWi
   factory _$CaptureStateCopyWith(_CaptureState value, $Res Function(_CaptureState) _then) = __$CaptureStateCopyWithImpl;
 @override @useResult
 $Res call({
- ViewStatus status, bool frontCamera, ScanResult? last, ScanResult? pending, String? errorMessage
+ ViewStatus status, List<Uint8List> photos, ScanResult? last, ScanResult? pending, String? errorMessage
 });
 
 
@@ -302,11 +314,11 @@ class __$CaptureStateCopyWithImpl<$Res>
 
 /// Create a copy of CaptureState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? frontCamera = null,Object? last = freezed,Object? pending = freezed,Object? errorMessage = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? photos = null,Object? last = freezed,Object? pending = freezed,Object? errorMessage = freezed,}) {
   return _then(_CaptureState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as ViewStatus,frontCamera: null == frontCamera ? _self.frontCamera : frontCamera // ignore: cast_nullable_to_non_nullable
-as bool,last: freezed == last ? _self.last : last // ignore: cast_nullable_to_non_nullable
+as ViewStatus,photos: null == photos ? _self._photos : photos // ignore: cast_nullable_to_non_nullable
+as List<Uint8List>,last: freezed == last ? _self.last : last // ignore: cast_nullable_to_non_nullable
 as ScanResult?,pending: freezed == pending ? _self.pending : pending // ignore: cast_nullable_to_non_nullable
 as ScanResult?,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
 as String?,

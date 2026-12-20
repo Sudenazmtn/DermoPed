@@ -36,8 +36,7 @@ class AppSizes {
   static const double shutterPadding = 6;
   static const double heroMin = 160;
   static const double heroMax = 300;
-  static const double captureFrameWidth = 190;
-  static const double captureFrameHeight = 210;
+  static const double captureFrame = 220;
   static const double resultImage = 290;
   static const double frameCorner = 28;
   static const double frameCornerLarge = 34;
