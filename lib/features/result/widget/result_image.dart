@@ -8,7 +8,7 @@ import '../cubit/result_cubit.dart';
 import '../cubit/result_state.dart';
 import 'heat_layer.dart';
 
-/// Fotoğraf ve (seçiliyse) üstüne bindirilen ısı haritası.
+/// Seçili fotoğraf ve (seçiliyse) üstüne bindirilen ısı haritası.
 final class ResultImage extends StatelessWidget {
   final ScanResult result;
 
@@ -20,13 +20,15 @@ final class ResultImage extends StatelessWidget {
       borderRadius: AppRadius.allImage,
       child: SizedBox(
         height: AppSizes.resultImage,
-        child: BlocSelector<ResultCubit, ResultState, bool>(
-          selector: (state) => state.showHeat,
-          builder: (context, showHeat) => Stack(
+        child: BlocBuilder<ResultCubit, ResultState>(
+          builder: (context, state) => Stack(
             fit: StackFit.expand,
             children: [
-              Image.memory(result.imageBytes, fit: BoxFit.cover),
-              if (showHeat) HeatLayer(heatmap: result.heatmap),
+              Image.memory(
+                result.photos[state.photoIndex],
+                fit: BoxFit.cover,
+              ),
+              if (state.showHeat) HeatLayer(heatmap: result.heatmap),
             ],
           ),
         ),

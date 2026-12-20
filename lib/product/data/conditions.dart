@@ -112,8 +112,18 @@ ConditionInfo conditionOf(String key) {
   );
 }
 
-/// Bilgi kartındaki "Modelimiz bu sınıfta" sayıları.
-/// TODO: EDA ve deneyler bitince doldur: sınıf anahtarı -> [hasta, görüntü, test F1].
+/// Bilgi kartındaki "Modelimiz bu sınıfta" sayıları:
+/// sınıf anahtarı -> [hasta, kullanılan görüntü, test F1].
+/// Kaynak: `ml/results` (uygulamadaki model olan DINOv2-base + SVM,
+/// hasta bazlı 3 fold'un test tahminleri birleştirilerek).
 const Map<String, List<String>> modelStats = {
-  // 'chickenpox': ['12', '1840', '0.81'],
+  'chickenpox': ['19', '1.395', '0,43'],
+  'scabies': ['40', '3.333', '0,43'],
+  'pediculosis': ['3', '108', '0,25'],
+  'urticaria': ['75', '8.484', '0,69'],
+  'viral_exanthema': ['52', '6.703', '0,43'],
+  'iatrogenic_drug_induced_exanthema': ['11', '2.073', '0,25'],
+  'maculopapular_exanthema': ['18', '2.244', '0,15'],
+  'morbilliform_exanthema': ['4', '800', '0,19'],
+  'polymorphous_exanthema': ['7', '1.256', '0,10'],
 };

@@ -49,6 +49,14 @@ final class ScoresCard extends StatelessWidget {
                 ),
             ],
           ),
+          if (result.isAverage)
+            Text(
+              LocaleKeys.result_average.tr(args: ['${result.photoCount}']),
+              style: AppTheme.body(
+                AppFontSizes.caption,
+                color: AppColors.muted,
+              ),
+            ),
           const SizedBox(height: AppSizes.xxl),
           BestScoreCard(score: best, onTap: () => _open(context, best.key)),
           for (final score in result.top3.skip(1)) ...[
