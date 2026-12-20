@@ -2,11 +2,12 @@
 
 Flutter uygulamasının (`lib/product/services/api_service.dart`) beklediği sözleşmeyi uygular:
 
-- `POST /predict` — multipart, alan adı `file` → `top3`, `quality`, `heatmap_png_base64`
+- `POST /predict` — multipart, `file` alanı 1-5 kez (aynı lekenin fotoğrafları) → `top3`,
+  `uncertain`, `photo_count`, `quality`, `heatmap_png_base64`
 - `GET /health` — servis ve model durumu
 
-> Bu bir tanı aracı değildir. Ders projesi prototipidir; doğruluğu sınırlıdır
-> (tek fotoğrafta ~%44 accuracy, macro-F1 ~0,30).
+> Bu bir tanı aracı değildir. Ders projesi prototipidir; doğruluğu sınırlıdır: modelin hiç görmediği
+> hastalarda tek fotoğrafla %49, 3 fotoğrafla %54 (doğru sınıf %83 oranında ilk 3 tahminin içinde).
 
 ## 1. Kurulum (bilgisayarında, bir kez)
 
@@ -17,16 +18,16 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-## 2. Model dosyası
+## 2. Model
 
-Drive'dan `MyDrive/DermoPed/checkpoints/effb0_fold1.pt` dosyasını indir ve şuraya koy,
-**adını `model.pt` yap**:
+Ek bir şey indirmen gerekmez:
 
-```
-server/model/model.pt
-```
+- `model/dermi_head.npz` (SVM, ~8 MB) repodadır.
+- DINOv2-base ağırlıkları (~350 MB) sunucu **ilk** açıldığında Hugging Face'ten iner ve
+  `model/cache/` klasöründe kalır. İlk açılış internet ister, sonrakiler istemez; sunumdan önce
+  bir kez çalıştır.
 
-`server/model/classes.json` sınıf sırasını içerir (eğitimdeki etiket sırasıyla aynıdır, değiştirme).
+`model/classes.json` sınıf sırasını içerir, değiştirme. Eski `model/model.pt` artık kullanılmaz.
 
 ## 3. Çalıştır
 
@@ -37,34 +38,36 @@ uvicorn app:app --host 0.0.0.0 --port 8000
 Kontrol: tarayıcıda `http://localhost:8000/health` → `{"status":"ok", ...}`.
 Etkileşimli deneme: `http://localhost:8000/docs`.
 
-## 4. Flutter'a bağla
+## 4. Uygulamayı bağla
 
-`lib/product/utils/constants/app_constants.dart` içinde:
+Kod değiştirmene gerek yok, uygulamayı bayraklarla çalıştır (ya da VS Code'daki hazır seçenekleri kullan):
 
-- `useMock = false` yap.
-- `baseUrl`:
-  - Android emülatörü: `http://10.0.2.2:8000` (varsayılan)
-  - Gerçek telefon: `http://<bilgisayarın-yerel-IP'si>:8000` (telefon ve bilgisayar aynı Wi-Fi'de olmalı;
-    Windows Güvenlik Duvarı 8000 portuna izin vermeli). IP için `ipconfig`.
-- Android'de düz HTTP için `android/app/src/main/AndroidManifest.xml` içindeki `<application>` etiketine
-  `android:usesCleartextTraffic="true"` eklenmesi gerekebilir (geliştirme için).
+```powershell
+flutter run --dart-define=USE_MOCK=false                 # Android emülatörü
+flutter run -d chrome --dart-define=USE_MOCK=false       # Chrome
+flutter run --dart-define=USE_MOCK=false --dart-define=API_BASE_URL=http://BILGISAYAR_IP:8000   # telefon
+```
 
-## 5. Modeli sonradan değiştirmek
+Gerçek telefonda: telefon ve bilgisayar aynı Wi-Fi'de olmalı, Windows Güvenlik Duvarı 8000 portuna
+izin vermeli. IP için `ipconfig`. Sunucu tarayıcıdan yalnızca `localhost` / `127.0.0.1` adreslerine
+izin verir (CORS).
 
-Yeni bir model eğitirsen (aynı EfficientNet-B0 mimarisi, 9 sınıf) yalnızca `server/model/model.pt`
-dosyasını değiştir ve servisi yeniden başlat. Flutter kodu değişmez.
-Farklı bir mimari kullanırsan `load_model()` ve `predict_with_cam()` güncellenmelidir.
-Başka bir dosya yolu için: `DERMI_MODEL` ve `DERMI_CLASSES` ortam değişkenleri.
+## 5. Modeli yeniden eğitmek
+
+`ml/app_model.py` (`features` → `evaluate` → `train`) yeni bir `dermi_head.npz` üretir. Flutter kodu
+değişmez.
 
 ## Nasıl çalışır / sınırlılıklar
 
-- **Eğitim ve uygulama arasındaki fark:** model, 256×256 yakın plan cilt yamalarıyla eğitildi.
+- **Eğitim ve uygulama arasındaki fark:** SVM, 256×256 yakın plan cilt yamalarıyla eğitildi.
   Servis fotoğrafın **merkez karesini** alıp 224×224'e getirir. Geniş çekilmiş fotoğraflarda sonuçlar
   daha kötü olabilir; kullanıcıya cilde yakın çekim önerilmesi doğru olur.
-- **Kalite kontrolü:** veri setinin kendi ölçütleri (ortalama parlaklık, Laplacian varyansı, RMS kontrast)
-  ve eşikleri kullanılır (netlik < 7,44, kontrast < 6,44, parlaklık 73–137 dışı). Ölçümler 256×256 kare
-  üzerinde hesaplanır; telefon fotoğraflarında bu eşiklerin davranışı ayrıca doğrulanmadı.
-- **Isı haritası:** Grad-CAM, en olası sınıf için son evrişim katmanından üretilir. Analiz edilen merkez
-  kare dışındaki alan şeffaf bırakılır, böylece fotoğrafın üzerine bindirildiğinde hizalı görünür.
-  Hızlandırmak için `POST /predict?heatmap=false`.
+- **Çoklu fotoğraf:** her fotoğraf ayrı değerlendirilir, olasılıkların ortalaması döner.
+- **Emin değil:** en yüksek olasılık 0,40'ın altındaysa `uncertain: true`. 3 fotoğraflı testte üstünde
+  doğruluk %70, altında %41'dir (`ml/results/app_model_by_photo_count.csv`).
+- **Kalite kontrolü:** veri setinin üç ölçütü (ortalama parlaklık, Laplacian varyansı, RMS kontrast).
+  Sınırlar, eğitimdeki kırpıntıların %1-%99 aralığıdır. Veri setinin kendi eşikleri daha sıkıydı ama
+  uyarı verdiği fotoğraflarda doğruluk neredeyse aynıydı. Telefon fotoğraflarında ayrıca doğrulanmadı.
+- **Isı haritası:** dikkat x gradyan (Chefer vd. 2021), ilk fotoğraf ve en olası sınıf için. Analiz
+  edilen merkez kare dışındaki alan şeffaf kalır. Kapatmak için `POST /predict?heatmap=false`.
 - **Gizlilik:** servis fotoğrafı diske yazmaz, yalnızca bellekte işler.
