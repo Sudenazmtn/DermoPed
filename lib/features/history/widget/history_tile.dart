@@ -73,6 +73,15 @@ final class HistoryTile extends StatelessWidget {
                   ],
                 ),
               ),
+              if (entry.saved) ...[
+                Icon(
+                  Icons.bookmark,
+                  size: AppIconSizes.standard,
+                  color: AppColors.violet,
+                  semanticLabel: LocaleKeys.common_saved.tr(),
+                ),
+                const SizedBox(width: AppSizes.m),
+              ],
               if (done)
                 Sticker(
                   best.percent,

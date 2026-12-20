@@ -12,6 +12,7 @@ import '../widget/history_filter_row.dart';
 import '../widget/history_header.dart';
 import '../widget/history_nav_bar.dart';
 import '../widget/history_swipe_delete.dart';
+import '../widget/history_sync_warning.dart';
 import '../widget/history_tile.dart';
 
 /// 6 · Geçmiş
@@ -40,7 +41,9 @@ final class HistoryView extends StatelessWidget {
                 children: [
                   HistoryHeader(count: state.items.length),
                   const SizedBox(height: AppSizes.huge),
-                  HistoryFilterRow(selected: state.filter),
+                  HistoryFilterRow(state: state),
+                  if (state.errorMessage case final message?)
+                    HistorySyncWarning(message: message),
                   const SizedBox(height: AppSizes.huge),
                   Expanded(
                     child: shown.isEmpty
