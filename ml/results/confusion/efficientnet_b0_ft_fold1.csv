@@ -1,0 +1,10 @@
+true\pred,chickenpox,iatrogenic_drug_induced_exanthema,maculopapular_exanthema,morbilliform_exanthema,pediculosis,polymorphous_exanthema,scabies,urticaria,viral_exanthema
+chickenpox,196,1,4,0,2,0,218,32,1
+iatrogenic_drug_induced_exanthema,8,97,63,6,14,44,90,279,272
+maculopapular_exanthema,0,25,72,44,5,18,112,178,467
+morbilliform_exanthema,1,43,28,66,0,3,0,47,212
+pediculosis,0,0,0,0,21,0,0,0,0
+polymorphous_exanthema,0,0,42,84,0,38,8,153,39
+scabies,133,29,130,0,34,3,690,16,114
+urticaria,45,27,35,2,35,17,355,2119,186
+viral_exanthema,105,185,153,23,52,59,443,436,776
