@@ -9,7 +9,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
   DIManager.init();
-  await DIManager.historyCubit.load();
+  await DIManager.authCubit.restore();
   runApp(
     EasyLocalization(
       supportedLocales: LocalizationManager.supportedLocales,
