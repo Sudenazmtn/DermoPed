@@ -4,7 +4,10 @@ import 'package:flutter/material.dart';
 class AppSnackBar {
   AppSnackBar._();
 
-  static void error(BuildContext context, String message) {
+  static void error(BuildContext context, String message) =>
+      show(context, message);
+
+  static void show(BuildContext context, String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));

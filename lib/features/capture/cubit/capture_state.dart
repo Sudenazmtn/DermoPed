@@ -1,6 +1,9 @@
+import 'dart:typed_data';
+
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../product/models/scan_result.dart';
+import '../../../product/utils/constants/app_constants.dart';
 import '../../../product/utils/enums/view_status.dart';
 
 part 'capture_state.freezed.dart';
@@ -9,7 +12,10 @@ part 'capture_state.freezed.dart';
 abstract class CaptureState with _$CaptureState {
   const factory CaptureState({
     @Default(ViewStatus.initial) ViewStatus status,
-    @Default(false) bool frontCamera,
+
+    /// Henüz analiz edilmemiş fotoğraflar (aynı lekenin, en fazla
+    /// `AppConstants.maxPhotos`).
+    @Default(<Uint8List>[]) List<Uint8List> photos,
 
     /// Son analiz edilen fotoğraf; önizlemede kalite durumuyla gösterilir.
     ScanResult? last,
@@ -18,4 +24,10 @@ abstract class CaptureState with _$CaptureState {
     ScanResult? pending,
     String? errorMessage,
   }) = _CaptureState;
+
+  const CaptureState._();
+
+  bool get hasPhotos => photos.isNotEmpty;
+
+  bool get canAddPhoto => photos.length < AppConstants.maxPhotos;
 }

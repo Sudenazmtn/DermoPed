@@ -9,5 +9,9 @@ final class ResultCubit extends Cubit<ResultState> {
 
   void showPhoto() => emit(state.copyWith(showHeat: false));
 
-  void showHeatmap() => emit(state.copyWith(showHeat: true));
+  /// Isı haritası yalnızca ilk fotoğraf için vardır.
+  void showHeatmap() => emit(state.copyWith(showHeat: true, photoIndex: 0));
+
+  void selectPhoto(int index) =>
+      emit(state.copyWith(showHeat: false, photoIndex: index));
 }

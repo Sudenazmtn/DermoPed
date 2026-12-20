@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../../product/components/button/round_icon_button.dart';
+import '../../../product/components/display/brand_logo.dart';
 import '../../../product/components/feedback/disclaimer.dart';
 import '../../../product/init/localization/locale_keys.g.dart';
 import '../../../product/init/router/app_routes.dart';
@@ -13,7 +14,6 @@ import '../../../product/utils/constants/app_paddings.dart';
 import '../../../product/utils/constants/app_ratios.dart';
 import '../../../product/utils/constants/app_sizes.dart';
 import '../widget/home_hero.dart';
-import '../widget/home_logo.dart';
 import '../widget/home_start_button.dart';
 
 /// 1 · Karşılama
@@ -33,13 +33,19 @@ final class HomeView extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const HomeLogo(),
+                    const BrandLogo(),
                     const SizedBox(width: AppSizes.m),
                     Text(
                       LocaleKeys.home_brand.tr(),
                       style: AppTheme.display(AppFontSizes.brand),
                     ),
                     const Spacer(),
+                    RoundIconButton(
+                      icon: Icons.person_outline,
+                      tooltip: LocaleKeys.account_title.tr(),
+                      onTap: () => const AccountRoute().push<void>(context),
+                    ),
+                    const SizedBox(width: AppSizes.m),
                     RoundIconButton(
                       icon: Icons.history,
                       tooltip: LocaleKeys.home_historyTooltip.tr(),

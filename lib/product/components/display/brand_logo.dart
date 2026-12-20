@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../product/utils/constants/app_colors.dart';
-import '../../../product/utils/constants/app_sizes.dart';
+import '../../utils/constants/app_colors.dart';
+import '../../utils/constants/app_sizes.dart';
 
-/// Mor daire içinde lime nokta.
-final class HomeLogo extends StatelessWidget {
-  const HomeLogo({super.key});
+/// Uygulama logosu: mor daire içinde lime nokta.
+final class BrandLogo extends StatelessWidget {
+  const BrandLogo({super.key});
 
   static const Alignment _dotAlignment = Alignment(0.3, -0.3);
 

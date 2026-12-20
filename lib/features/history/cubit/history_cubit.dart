@@ -3,19 +3,20 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../product/models/history_entry.dart';
 import '../../../product/models/scan_result.dart';
-import '../../../product/services/history_storage_service.dart';
+import '../../../product/services/history_store.dart';
 import '../../../product/utils/constants/app_constants.dart';
 import '../../../product/utils/enums/history_filter.dart';
+import '../../../product/utils/error/error_message_mapper.dart';
 import 'history_state.dart';
 
 /// Geçmiş taramalar; uygulama boyunca yaşar (DI'da global).
-/// [storage] verilirse her değişiklik cihaza yazılır; verilmezse (testler)
-/// yalnızca bellekte tutulur. Disk hatası loglanır, bellekteki geçmiş
-/// çalışmaya devam eder.
+/// Her değişiklik seçili depoya (cihaz ya da hesap) yazılır; depo yoksa
+/// yalnızca bellekte tutulur. Cihaz hatası loglanır, hesap hatası ayrıca
+/// Geçmiş ekranında gösterilir; bellekteki geçmiş çalışmaya devam eder.
 final class HistoryCubit extends Cubit<HistoryState> {
   HistoryCubit({this._storage}) : super(const HistoryState());
 
-  final HistoryStorageService? _storage;
+  HistoryStore? _storage;
 
   /// Yazmalar sırayla yapılır; bir önceki bitmeden sonraki başlamaz.
   Future<void> _lastWrite = Future<void>.value();
@@ -24,7 +25,35 @@ final class HistoryCubit extends Cubit<HistoryState> {
   @visibleForTesting
   Future<void> get pendingWrite => _lastWrite;
 
-  /// Cihazdaki geçmişi yükler; uygulama açılırken bir kez çağrılır.
+  /// Giriş / çıkışta depoyu değiştirir: ekrandaki geçmiş boşalır, yeni
+  /// deponunki yüklenir.
+  Future<void> open(HistoryStore? store) async {
+    await _lastWrite;
+    if (isClosed) return;
+    _storage = store;
+    emit(const HistoryState());
+    await load();
+  }
+
+  /// Geçmişi [target] deposuna taşır, başarılı olursa eskisinden siler.
+  /// Hata yukarı fırlar; o durumda eski depo kullanılmaya devam eder.
+  Future<void> moveTo(HistoryStore? target) async {
+    await _lastWrite;
+    final existing = await target?.load() ?? const <HistoryEntry>[];
+    final known = {for (final e in state.items) e.id};
+    final merged = [
+      ...state.items,
+      for (final e in existing)
+        if (!known.contains(e.id)) e,
+    ]..sort((a, b) => b.result.time.compareTo(a.result.time));
+    final items = _limited(merged);
+    await target?.save(items);
+    await _storage?.save(const []);
+    _storage = target;
+    if (!isClosed) emit(state.copyWith(items: items, errorMessage: null));
+  }
+
+  /// Depodaki geçmişi yükler.
   Future<void> load() async {
     final storage = _storage;
     if (storage == null) return;
@@ -43,6 +72,7 @@ final class HistoryCubit extends Cubit<HistoryState> {
       );
     } on Object catch (e, st) {
       debugPrint('HistoryCubit.load: $e\n$st');
+      _report(storage, e);
     }
   }
 
@@ -97,10 +127,19 @@ final class HistoryCubit extends Cubit<HistoryState> {
     _lastWrite = _lastWrite.then((_) async {
       try {
         await storage.save(items);
+        if (!isClosed && state.errorMessage != null) {
+          emit(state.copyWith(errorMessage: null));
+        }
       } on Object catch (e, st) {
         debugPrint('HistoryCubit.save: $e\n$st');
+        _report(storage, e);
       }
     });
+  }
+
+  void _report(HistoryStore storage, Object error) {
+    if (isClosed || !storage.reportsErrors) return;
+    emit(state.copyWith(errorMessage: ErrorMessageMapper.fromException(error)));
   }
 
   /// Sınır aşılırsa kaydedilmemiş en eski taramayı atar; yeni eklenen

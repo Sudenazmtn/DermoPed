@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$HistoryState {
 
- List<HistoryEntry> get items; HistoryFilter get filter;
+ List<HistoryEntry> get items; HistoryFilter get filter;/// Hesaptaki geçmiş okunamadı ya da yazılamadı.
+ String? get errorMessage;
 /// Create a copy of HistoryState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +28,20 @@ $HistoryStateCopyWith<HistoryState> get copyWith => _$HistoryStateCopyWithImpl<H
 @override
 bool operator ==(Object other) {
   final _this = this as HistoryState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HistoryState&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.filter, _this.filter) || other.filter == _this.filter));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HistoryState&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.filter, _this.filter) || other.filter == _this.filter)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage));
 }
 
 
 @override
 int get hashCode {
   final _this = this as HistoryState;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.items),_this.filter);
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.items),_this.filter,_this.errorMessage);
 }
 
 @override
 String toString() {
   final _this = this as HistoryState;
-  return 'HistoryState(items: ${_this.items}, filter: ${_this.filter})';
+  return 'HistoryState(items: ${_this.items}, filter: ${_this.filter}, errorMessage: ${_this.errorMessage})';
 }
 
 
@@ -51,7 +52,7 @@ abstract mixin class $HistoryStateCopyWith<$Res>  {
   factory $HistoryStateCopyWith(HistoryState value, $Res Function(HistoryState) _then) = _$HistoryStateCopyWithImpl;
 @useResult
 $Res call({
- List<HistoryEntry> items, HistoryFilter filter
+ List<HistoryEntry> items, HistoryFilter filter, String? errorMessage
 });
 
 
@@ -68,11 +69,12 @@ class _$HistoryStateCopyWithImpl<$Res>
 
 /// Create a copy of HistoryState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? items = null,Object? filter = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? items = null,Object? filter = null,Object? errorMessage = freezed,}) {
   return _then(HistoryState(
 items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
 as List<HistoryEntry>,filter: null == filter ? _self.filter : filter // ignore: cast_nullable_to_non_nullable
-as HistoryFilter,
+as HistoryFilter,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -157,10 +159,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<HistoryEntry> items,  HistoryFilter filter)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<HistoryEntry> items,  HistoryFilter filter,  String? errorMessage)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _HistoryState() when $default != null:
-return $default(_that.items,_that.filter);case _:
+return $default(_that.items,_that.filter,_that.errorMessage);case _:
   return orElse();
 
 }
@@ -178,10 +180,10 @@ return $default(_that.items,_that.filter);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<HistoryEntry> items,  HistoryFilter filter)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<HistoryEntry> items,  HistoryFilter filter,  String? errorMessage)  $default,) {final _that = this;
 switch (_that) {
 case _HistoryState():
-return $default(_that.items,_that.filter);case _:
+return $default(_that.items,_that.filter,_that.errorMessage);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -198,10 +200,10 @@ return $default(_that.items,_that.filter);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<HistoryEntry> items,  HistoryFilter filter)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<HistoryEntry> items,  HistoryFilter filter,  String? errorMessage)?  $default,) {final _that = this;
 switch (_that) {
 case _HistoryState() when $default != null:
-return $default(_that.items,_that.filter);case _:
+return $default(_that.items,_that.filter,_that.errorMessage);case _:
   return null;
 
 }
@@ -213,7 +215,7 @@ return $default(_that.items,_that.filter);case _:
 
 
 class _HistoryState extends HistoryState {
-  const _HistoryState({ List<HistoryEntry> items = const [], this.filter = HistoryFilter.all}): _items = items,super._();
+  const _HistoryState({ List<HistoryEntry> items = const [], this.filter = HistoryFilter.all, this.errorMessage}): _items = items,super._();
   
 
  final  List<HistoryEntry> _items;
@@ -224,6 +226,8 @@ class _HistoryState extends HistoryState {
 }
 
 @override@JsonKey() final  HistoryFilter filter;
+/// Hesaptaki geçmiş okunamadı ya da yazılamadı.
+@override final  String? errorMessage;
 
 /// Create a copy of HistoryState
 /// with the given fields replaced by the non-null parameter values.
@@ -235,18 +239,18 @@ _$HistoryStateCopyWith<_HistoryState> get copyWith => __$HistoryStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _HistoryState&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.filter, filter) || other.filter == filter));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _HistoryState&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),filter);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),filter,errorMessage);
 }
 
 @override
 String toString() {
-    return 'HistoryState(items: $items, filter: $filter)';
+    return 'HistoryState(items: $items, filter: $filter, errorMessage: $errorMessage)';
 }
 
 
@@ -257,7 +261,7 @@ abstract mixin class _$HistoryStateCopyWith<$Res> implements $HistoryStateCopyWi
   factory _$HistoryStateCopyWith(_HistoryState value, $Res Function(_HistoryState) _then) = __$HistoryStateCopyWithImpl;
 @override @useResult
 $Res call({
- List<HistoryEntry> items, HistoryFilter filter
+ List<HistoryEntry> items, HistoryFilter filter, String? errorMessage
 });
 
 
@@ -274,11 +278,12 @@ class __$HistoryStateCopyWithImpl<$Res>
 
 /// Create a copy of HistoryState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? items = null,Object? filter = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? items = null,Object? filter = null,Object? errorMessage = freezed,}) {
   return _then(_HistoryState(
 items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
 as List<HistoryEntry>,filter: null == filter ? _self.filter : filter // ignore: cast_nullable_to_non_nullable
-as HistoryFilter,
+as HistoryFilter,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../features/account/view/account_view.dart';
+import '../../../features/auth/view/login_view.dart';
 import '../../../features/capture/view/capture_view.dart';
 import '../../../features/history/view/history_view.dart';
 import '../../../features/home/view/home_view.dart';
@@ -13,7 +15,16 @@ import '../../models/scan_result.dart';
 
 part 'app_routes.g.dart';
 
-/// Tüm ekranlar Home'un altındadır; `go` çağrısı yığını Home + hedef yapar.
+/// Oturum yokken gösterilen tek ekran (`app_router.dart` redirect).
+@TypedGoRoute<LoginRoute>(path: '/login')
+final class LoginRoute extends GoRouteData with $LoginRoute {
+  const LoginRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) => const LoginView();
+}
+
+/// Diğer bütün ekranlar Home'un altındadır; `go` çağrısı yığını Home + hedef yapar.
 @TypedGoRoute<HomeRoute>(
   path: '/',
   routes: [
@@ -22,6 +33,7 @@ part 'app_routes.g.dart';
     TypedGoRoute<ResultRoute>(path: 'result'),
     TypedGoRoute<InfoRoute>(path: 'info/:conditionKey'),
     TypedGoRoute<HistoryRoute>(path: 'history'),
+    TypedGoRoute<AccountRoute>(path: 'account'),
   ],
 )
 final class HomeRoute extends GoRouteData with $HomeRoute {
@@ -88,4 +100,12 @@ final class HistoryRoute extends GoRouteData with $HistoryRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) =>
       const HistoryView();
+}
+
+final class AccountRoute extends GoRouteData with $AccountRoute {
+  const AccountRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      const AccountView();
 }

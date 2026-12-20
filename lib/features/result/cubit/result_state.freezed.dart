@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ResultState {
 
- bool get showHeat;
+ bool get showHeat;/// Büyük gösterilen fotoğrafın sırası.
+ int get photoIndex;
 /// Create a copy of ResultState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +28,20 @@ $ResultStateCopyWith<ResultState> get copyWith => _$ResultStateCopyWithImpl<Resu
 @override
 bool operator ==(Object other) {
   final _this = this as ResultState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ResultState&&(identical(other.showHeat, _this.showHeat) || other.showHeat == _this.showHeat));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ResultState&&(identical(other.showHeat, _this.showHeat) || other.showHeat == _this.showHeat)&&(identical(other.photoIndex, _this.photoIndex) || other.photoIndex == _this.photoIndex));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ResultState;
-  return Object.hash(runtimeType,_this.showHeat);
+  return Object.hash(runtimeType,_this.showHeat,_this.photoIndex);
 }
 
 @override
 String toString() {
   final _this = this as ResultState;
-  return 'ResultState(showHeat: ${_this.showHeat})';
+  return 'ResultState(showHeat: ${_this.showHeat}, photoIndex: ${_this.photoIndex})';
 }
 
 
@@ -51,7 +52,7 @@ abstract mixin class $ResultStateCopyWith<$Res>  {
   factory $ResultStateCopyWith(ResultState value, $Res Function(ResultState) _then) = _$ResultStateCopyWithImpl;
 @useResult
 $Res call({
- bool showHeat
+ bool showHeat, int photoIndex
 });
 
 
@@ -68,10 +69,11 @@ class _$ResultStateCopyWithImpl<$Res>
 
 /// Create a copy of ResultState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? showHeat = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? showHeat = null,Object? photoIndex = null,}) {
   return _then(ResultState(
 showHeat: null == showHeat ? _self.showHeat : showHeat // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,photoIndex: null == photoIndex ? _self.photoIndex : photoIndex // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 
@@ -156,10 +158,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool showHeat)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool showHeat,  int photoIndex)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ResultState() when $default != null:
-return $default(_that.showHeat);case _:
+return $default(_that.showHeat,_that.photoIndex);case _:
   return orElse();
 
 }
@@ -177,10 +179,10 @@ return $default(_that.showHeat);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool showHeat)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool showHeat,  int photoIndex)  $default,) {final _that = this;
 switch (_that) {
 case _ResultState():
-return $default(_that.showHeat);case _:
+return $default(_that.showHeat,_that.photoIndex);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -197,10 +199,10 @@ return $default(_that.showHeat);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool showHeat)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool showHeat,  int photoIndex)?  $default,) {final _that = this;
 switch (_that) {
 case _ResultState() when $default != null:
-return $default(_that.showHeat);case _:
+return $default(_that.showHeat,_that.photoIndex);case _:
   return null;
 
 }
@@ -212,10 +214,12 @@ return $default(_that.showHeat);case _:
 
 
 class _ResultState implements ResultState {
-  const _ResultState({this.showHeat = true});
+  const _ResultState({this.showHeat = true, this.photoIndex = 0});
   
 
 @override@JsonKey() final  bool showHeat;
+/// Büyük gösterilen fotoğrafın sırası.
+@override@JsonKey() final  int photoIndex;
 
 /// Create a copy of ResultState
 /// with the given fields replaced by the non-null parameter values.
@@ -227,18 +231,18 @@ _$ResultStateCopyWith<_ResultState> get copyWith => __$ResultStateCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ResultState&&(identical(other.showHeat, showHeat) || other.showHeat == showHeat));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ResultState&&(identical(other.showHeat, showHeat) || other.showHeat == showHeat)&&(identical(other.photoIndex, photoIndex) || other.photoIndex == photoIndex));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,showHeat);
+    return Object.hash(runtimeType,showHeat,photoIndex);
 }
 
 @override
 String toString() {
-    return 'ResultState(showHeat: $showHeat)';
+    return 'ResultState(showHeat: $showHeat, photoIndex: $photoIndex)';
 }
 
 
@@ -249,7 +253,7 @@ abstract mixin class _$ResultStateCopyWith<$Res> implements $ResultStateCopyWith
   factory _$ResultStateCopyWith(_ResultState value, $Res Function(_ResultState) _then) = __$ResultStateCopyWithImpl;
 @override @useResult
 $Res call({
- bool showHeat
+ bool showHeat, int photoIndex
 });
 
 
@@ -266,10 +270,11 @@ class __$ResultStateCopyWithImpl<$Res>
 
 /// Create a copy of ResultState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? showHeat = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? showHeat = null,Object? photoIndex = null,}) {
   return _then(_ResultState(
 showHeat: null == showHeat ? _self.showHeat : showHeat // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,photoIndex: null == photoIndex ? _self.photoIndex : photoIndex // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 

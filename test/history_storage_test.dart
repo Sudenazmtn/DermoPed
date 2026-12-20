@@ -21,6 +21,14 @@ ScanResult _scan(int minute, {Uint8List? heatmap, bool sample = false}) =>
       time: DateTime(2026, 12, 14, 10, minute),
       heatmap: heatmap,
       isSample: sample,
+      isUncertain: sample,
+      photoCount: sample ? 3 : 1,
+      extraImages: [
+        if (sample) ...[
+          Uint8List.fromList([minute, 4]),
+          Uint8List.fromList([minute, 5]),
+        ],
+      ],
     );
 
 HistoryEntry _entry(ScanResult r, {bool saved = false}) => HistoryEntry(
@@ -72,7 +80,9 @@ void main() {
   });
 
   test('listeden çıkan kaydın dosyaları silinir', () async {
-    final a = _entry(_scan(1, heatmap: Uint8List.fromList([5])));
+    final a = _entry(
+      _scan(1, heatmap: Uint8List.fromList([5]), sample: true),
+    );
     final b = _entry(_scan(2));
     await storage.save([a, b]);
     await storage.save([b]);

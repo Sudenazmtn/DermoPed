@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "174514791590",
+    "project_id": "dermoped-9550b",
+    "storage_bucket": "dermoped-9550b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:174514791590:android:ed8ada4d6cb26db58a4067",
+        "android_client_info": {
+          "package_name": "com.example.dermo_ped"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCMdTXSLbVxvFmrybJnv8jOxM8OXz23U7I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

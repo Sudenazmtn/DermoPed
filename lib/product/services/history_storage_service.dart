@@ -9,6 +9,7 @@ import '../models/history_entry.dart';
 import '../models/quality_report.dart';
 import '../models/scan_result.dart';
 import '../utils/constants/app_constants.dart';
+import 'history_store.dart';
 
 /// Geçmişi **yalnızca cihazda** saklar: uygulama klasöründe `history/`.
 /// Her taramanın fotoğrafı (`<id>_image.jpg`) ve ısı haritası (`<id>_heat.png`)
@@ -16,10 +17,14 @@ import '../utils/constants/app_constants.dart';
 ///
 /// Bozuk `history.json` ya da eksik fotoğraf çökme sebebi değildir: o kayıt
 /// atlanır. Klasöre erişilemezse hata yukarı fırlar (cubit yakalar).
-class HistoryStorageService {
+class HistoryStorageService implements HistoryStore {
   /// Testlerde geçici klasör vermek için; verilmezse uygulama belge klasörü.
-  HistoryStorageService({Future<Directory> Function()? directory})
-    : _directory = directory ?? _defaultDirectory;
+  /// [owner] verilirse o kullanıcıya ait ayrı klasör kullanılır; aynı cihazdaki
+  /// iki kişinin geçmişi karışmaz.
+  HistoryStorageService({
+    Future<Directory> Function()? directory,
+    String? owner,
+  }) : _directory = directory ?? (() => _defaultDirectory(owner));
 
   final Future<Directory> Function() _directory;
   Directory? _cached;
@@ -27,6 +32,7 @@ class HistoryStorageService {
   static const String _indexName = 'history.json';
   static const String _tempSuffix = '.tmp';
   static const String _imageSuffix = '_image.jpg';
+  static const String _extraSuffix = '_extra';
   static const String _heatSuffix = '_heat.png';
 
   static const String _kEntries = 'entries';
@@ -35,13 +41,17 @@ class HistoryStorageService {
   static const String _kTop3 = 'top3';
   static const String _kQuality = 'quality';
   static const String _kSample = 'isSample';
+  static const String _kUncertain = 'isUncertain';
+  static const String _kPhotoCount = 'photoCount';
+  static const String _kExtraCount = 'extraCount';
   static const String _kHeatmap = 'hasHeatmap';
   static const String _kCompleted = 'completed';
   static const String _kSaved = 'saved';
 
-  static Future<Directory> _defaultDirectory() async {
+  static Future<Directory> _defaultDirectory(String? owner) async {
     final docs = await getApplicationDocumentsDirectory();
-    return Directory('${docs.path}/${AppConstants.historyFolder}');
+    final suffix = owner == null ? '' : '_$owner';
+    return Directory('${docs.path}/${AppConstants.historyFolder}$suffix');
   }
 
   Future<Directory> _dir() async {
@@ -54,7 +64,11 @@ class HistoryStorageService {
 
   File _file(Directory dir, String name) => File('${dir.path}/$name');
 
+  @override
+  bool get reportsErrors => false;
+
   /// Kayıtlı geçmiş, kaydedildiği sırayla (yeniden eskiye).
+  @override
   Future<List<HistoryEntry>> load() async {
     final dir = await _dir();
     final index = _file(dir, _indexName);
@@ -84,6 +98,7 @@ class HistoryStorageService {
 
   /// Listeyi diske yazar: eksik görüntü dosyalarını ekler, `history.json`'u
   /// yeniler ve listede olmayan kayıtların dosyalarını siler.
+  @override
   Future<void> save(List<HistoryEntry> entries) async {
     final dir = await _dir();
     for (final e in entries) {
@@ -91,6 +106,9 @@ class HistoryStorageService {
         _file(dir, '${e.id}$_imageSuffix'),
         e.result.imageBytes,
       );
+      for (final (i, photo) in e.result.extraImages.indexed) {
+        await _writeIfMissing(_extra(dir, e.id, i), photo);
+      }
       final heat = e.result.heatmap;
       if (heat != null) {
         await _writeIfMissing(_file(dir, '${e.id}$_heatSuffix'), heat);
@@ -113,6 +131,9 @@ class HistoryStorageService {
     _kTop3: [for (final s in e.result.top3) s.toJson()],
     _kQuality: e.result.quality.toJson(),
     _kSample: e.result.isSample,
+    _kUncertain: e.result.isUncertain,
+    _kPhotoCount: e.result.photoCount,
+    _kExtraCount: e.result.extraImages.length,
     _kHeatmap: e.result.heatmap != null,
     _kCompleted: e.completed,
     _kSaved: e.saved,
@@ -130,6 +151,12 @@ class HistoryStorageService {
     ];
     if (top3.isEmpty) return null;
 
+    final extraImages = <Uint8List>[];
+    for (var i = 0; i < (json[_kExtraCount] as int? ?? 0); i++) {
+      final extra = _extra(dir, id, i);
+      if (await extra.exists()) extraImages.add(await extra.readAsBytes());
+    }
+
     Uint8List? heatmap;
     final heat = _file(dir, '$id$_heatSuffix');
     if (json[_kHeatmap] == true && await heat.exists()) {
@@ -146,11 +173,18 @@ class HistoryStorageService {
         time: DateTime.parse(json[_kTime] as String),
         heatmap: heatmap,
         isSample: json[_kSample] == true,
+        isUncertain: json[_kUncertain] == true,
+        photoCount: json[_kPhotoCount] as int? ?? 1,
+        extraImages: extraImages,
       ),
       completed: json[_kCompleted] == true,
       saved: json[_kSaved] == true,
     );
   }
+
+  /// İlk fotoğraf dışındakiler: `<id>_extra0.jpg`, `<id>_extra1.jpg`.
+  File _extra(Directory dir, String id, int index) =>
+      _file(dir, '$id$_extraSuffix$index.jpg');
 
   Future<void> _writeIfMissing(File file, Uint8List bytes) async {
     if (await file.exists()) return;
@@ -161,14 +195,9 @@ class HistoryStorageService {
     await for (final item in dir.list()) {
       if (item is! File) continue;
       final name = item.uri.pathSegments.last;
-      final String id;
-      if (name.endsWith(_imageSuffix)) {
-        id = name.substring(0, name.length - _imageSuffix.length);
-      } else if (name.endsWith(_heatSuffix)) {
-        id = name.substring(0, name.length - _heatSuffix.length);
-      } else {
-        continue;
-      }
+      // Kayıt dosyaları `<id>_...` biçimindedir; diğerlerine dokunulmaz.
+      final id = name.split('_').first;
+      if (int.tryParse(id) == null) continue;
       if (!keep.contains(id)) await item.delete();
     }
   }

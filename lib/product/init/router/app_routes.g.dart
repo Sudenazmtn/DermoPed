@@ -6,7 +6,33 @@ part of 'app_routes.dart';
 // GoRouterGenerator
 // **************************************************************************
 
-List<RouteBase> get $appRoutes => [$homeRoute];
+List<RouteBase> get $appRoutes => [$loginRoute, $homeRoute];
+
+RouteBase get $loginRoute => GoRouteData.$route(
+  path: '/login',
+  hasOverriddenOnExit: false,
+  factory: $LoginRoute._fromState,
+);
+
+mixin $LoginRoute on GoRouteData {
+  static LoginRoute _fromState(GoRouterState state) => const LoginRoute();
+
+  @override
+  String get location => GoRouteData.$location('/login');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
 
 RouteBase get $homeRoute => GoRouteData.$route(
   path: '/',
@@ -37,6 +63,11 @@ RouteBase get $homeRoute => GoRouteData.$route(
       path: 'history',
       hasOverriddenOnExit: false,
       factory: $HistoryRoute._fromState,
+    ),
+    GoRouteData.$route(
+      path: 'account',
+      hasOverriddenOnExit: false,
+      factory: $AccountRoute._fromState,
     ),
   ],
 );
@@ -178,6 +209,26 @@ mixin $HistoryRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/history');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $AccountRoute on GoRouteData {
+  static AccountRoute _fromState(GoRouterState state) => const AccountRoute();
+
+  @override
+  String get location => GoRouteData.$location('/account');
 
   @override
   void go(BuildContext context) => context.go(location);

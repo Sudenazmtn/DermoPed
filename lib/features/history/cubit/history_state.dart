@@ -13,13 +13,21 @@ abstract class HistoryState with _$HistoryState {
   const factory HistoryState({
     @Default([]) List<HistoryEntry> items,
     @Default(HistoryFilter.all) HistoryFilter filter,
+
+    /// Hesaptaki geçmiş okunamadı ya da yazılamadı.
+    String? errorMessage,
   }) = _HistoryState;
 
   const HistoryState._();
 
-  List<HistoryEntry> filtered({DateTime? now}) {
+  /// Seçili filtrenin gösterdiği kayıtlar.
+  List<HistoryEntry> filtered({DateTime? now}) => entriesFor(filter, now: now);
+
+  /// [target] filtresine giren kayıtlar; filtre düğmelerindeki sayılar da
+  /// buradan gelir.
+  List<HistoryEntry> entriesFor(HistoryFilter target, {DateTime? now}) {
     final ref = now ?? DateTime.now();
-    return switch (filter) {
+    return switch (target) {
       HistoryFilter.all => items,
       HistoryFilter.week => [
         for (final e in items)

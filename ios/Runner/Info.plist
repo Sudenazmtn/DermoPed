@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Dermo Ped</string>
+	<string>Dermi</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -28,6 +28,8 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>Cilt lekesinin fotoğrafını çekip ön tarama yapmak için kamerayı kullanıyoruz.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Dermi ses kaydetmez; bu izin yalnızca kamera bileşeninin gereğidir.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Galeriden seçtiğin fotoğrafla ön tarama yapmak için fotoğraflarına erişiyoruz.</string>
 	<key>UIApplicationSceneManifest</key>

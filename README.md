@@ -3,6 +3,12 @@
 DermoPed veri setiyle eğitilen modelin arayüzü: çocuklarda sık görülen 9 cilt
 durumu için fotoğraftan ön tarama. Data Science dersi projesi; tıbbi tanı aracı değildir.
 
+| Klasör | İçerik |
+|---|---|
+| `lib/` | Flutter uygulaması (Dermi) |
+| `server/` | FastAPI model sunucusu: tahmin, kalite kontrolü, ısı haritası ([server/README.md](server/README.md)) |
+| `ml/` | Veri hazırlama, eğitim, sonuçlar ([ml/README.md](ml/README.md)) |
+
 ## Çalıştırmak
 
 ```
@@ -25,27 +31,37 @@ dart run easy_localization:generate -S assets/locales -O lib/product/init/locali
 ```
 lib/
   main.dart / app.dart        bootstrap, MaterialApp.router
-  features/                   home, capture, quality, result, info, history (cubit / view / widget)
+  features/                   auth, home, capture, quality, result, info, history, account (cubit / view / widget)
   product/
     components/               ortak UI (PillButton, ScreenHeader, Sticker, AppCard, ...)
     data/conditions.dart      9 sınıf (anahtar + LocaleKeys) ve modelStats
     init/                     di/, localization/, router/, theme/
     models/                   ClassScore, QualityReport, ScanResult, HistoryEntry
-    services/                 ApiService (mock / gerçek), ImagePickerService, HistoryStorageService (cihazda geçmiş)
+    services/                 ApiService (mock / gerçek), CameraService (canlı kamera), ImagePickerService, AuthService (Firebase girişi), HistoryStorageService (cihazda geçmiş), CloudHistoryStore (hesapta geçmiş)
     utils/                    constants/, enums/, error/, formatters/
 assets/locales/tr.json        tüm kullanıcı metinleri
 ```
 
 Ayrıntılı kurallar: `.claude/CLAUDE.md` ve `.claude/skills/`.
 
-## Modeli bağlamak
+## Gerçek modelle çalıştırmak
 
-`lib/product/utils/constants/app_constants.dart` içinde `useMock = false` yap ve
-`baseUrl`'i FastAPI sunucusunun adresine çevir. Beklenen cevap:
+Varsayılan mod **mock**'tur: sunucuya gitmeden örnek sonuç gösterir. Gerçek model için önce
+sunucuyu başlat ([server/README.md](server/README.md)), sonra uygulamayı şöyle aç:
+
+| Nerede | Komut |
+|---|---|
+| Android emülatörü | `flutter run --dart-define=USE_MOCK=false` |
+| Chrome | `flutter run -d chrome --dart-define=USE_MOCK=false` |
+| Gerçek telefon | `flutter run --dart-define=USE_MOCK=false --dart-define=API_BASE_URL=http://BILGISAYAR_IP:8000` |
+
+VS Code'da aynı seçenekler `.vscode/launch.json` içinde hazır. Sunucunun cevabı:
 
 ```json
 {
   "top3": [{"class": "chickenpox", "prob": 0.72}],
+  "uncertain": false,
+  "photo_count": 3,
   "quality": {"brightness_ok": true, "sharpness_ok": false, "contrast_ok": true},
   "heatmap_png_base64": "..."
 }
@@ -53,10 +69,36 @@ Ayrıntılı kurallar: `.claude/CLAUDE.md` ve `.claude/skills/`.
 
 Sınıf adları veri setindeki klasör adlarıyla aynı olmalı (ör. `viral_exanthema`).
 
-## Yapılacaklar
+## Model ve sonuçlar
 
-- [ ] FastAPI sunucusu (`/predict`) ve gerçek model
-- [ ] Bilgi kartındaki sayılar: `modelStats` (product/data/conditions.dart)
+Hasta bazlı 3 katlı çapraz doğrulama, 229 hasta, 8 yöntem. En iyi yöntem DINOv2 + SVM
+(kırpıntı başına accuracy 0,459, macro F1 0,328); uygulamada da bu yöntem çalışır.
+Modelin hiç görmediği hastalarda uygulamanın başarısı:
+
+| Fotoğraf sayısı | Accuracy | Macro F1 | Doğru sınıf ilk 3'te |
+|---|---|---|---|
+| 1 | 0,486 | 0,332 | 0,794 |
+| 3 | 0,536 | 0,354 | 0,827 |
+| Hastanın hepsi | 0,590 | 0,441 | 0,843 |
+
+Karşılaştırma: hep en büyük sınıfı söylemek 0,328, hep en büyük üç sınıfı söylemek 0,729 verir.
+Ayrıntılar: [ml/README.md](ml/README.md).
+
+## Giriş ve veriler
+
+- Firebase Authentication (e-posta / şifre) ya da hesapsız **misafir** kullanım.
+- Kayıtta aydınlatma metni ve ayrı bir açık rıza kutusu vardır (`lib/product/data/legal_texts.dart`).
+- Kullanıcı onay verirse taramaları (fotoğraflar, ısı haritası, sonuç, tarih) Firestore'da
+  `users/{uid}/scans` altında saklanır; vermezse yalnızca cihazda kalır. Kurallar: `firestore.rules`.
+- **Hesabım** ekranından onay geri alınabilir, hesap ve bütün veriler silinebilir.
+
+## Durum
+
+- [x] FastAPI sunucusu (`/predict`), gerçek model ve ısı haritası
+- [x] Aynı lekenin 3 fotoğrafını birlikte analiz etme ve "emin değil" uyarısı
+- [x] Bilgi kartındaki sayılar: `modelStats` (kaynak: `ml/results`)
 - [x] Geçmişi kalıcı yapmak: cihazda dosya olarak (`HistoryStorageService`, en fazla 50 tarama)
-- [x] iOS için Info.plist kamera ve galeri izin metinleri
+- [x] iOS için Info.plist kamera ve galeri izin metinleri, Android kamera izni
 - [x] Android'de http (https olmayan) sunucu için `usesCleartextTraffic`
+
+Veri seti: [DermoPed](https://doi.org/10.5281/zenodo.20829589), CC BY 4.0.

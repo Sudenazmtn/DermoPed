@@ -12,11 +12,13 @@ import '../utils/error/api_exception.dart';
 
 /// Model sunucusuyla (FastAPI) konuşan katman; `http` yalnızca burada import edilir.
 ///
-/// Beklenen sözleşme: POST /predict (multipart, alan adı "file") ->
+/// Beklenen sözleşme: POST /predict (multipart, "file" alanı fotoğraf başına bir kez) ->
 /// {
-///   "top3": [{"class": "chickenpox", "prob": 0.72}, ...],
+///   "top3": [{"class": "chickenpox", "prob": 0.72}, ...],   // ortalama
+///   "uncertain": false,          // opsiyonel, model emin değilse true
+///   "photo_count": 3,            // opsiyonel
 ///   "quality": {"brightness_ok": true, "sharpness_ok": false, "contrast_ok": true},
-///   "heatmap_png_base64": "..."   // opsiyonel, Grad-CAM
+///   "heatmap_png_base64": "..."   // opsiyonel, ilk fotoğrafın ısı haritası
 /// }
 class ApiService {
   static const List<ClassScore> _mockTop3 = [
@@ -25,20 +27,23 @@ class ApiService {
     ClassScore(key: 'scabies', prob: 0.06),
   ];
 
-  Future<ScanResult> analyze(Uint8List imageBytes) async {
-    if (AppConstants.useMock) return _mock(imageBytes);
+  /// Aynı lekenin fotoğraflarını birlikte analiz eder. Isı haritası
+  /// ilk fotoğrafa aittir; geçmişte de o görünür.
+  Future<ScanResult> analyze(List<Uint8List> photos) async {
+    if (AppConstants.useMock) return _mock(photos);
 
     final request = http.MultipartRequest(
       'POST',
       Uri.parse('${AppConstants.baseUrl}${AppConstants.predictPath}'),
     );
-    request.files.add(
-      http.MultipartFile.fromBytes(
-        AppConstants.uploadFieldName,
-        imageBytes,
-        filename: AppConstants.uploadFileName,
-      ),
-    );
+    request.files.addAll([
+      for (final photo in photos)
+        http.MultipartFile.fromBytes(
+          AppConstants.uploadFieldName,
+          photo,
+          filename: AppConstants.uploadFileName,
+        ),
+    ]);
     final response = await http.Response.fromStream(
       await request.send().timeout(AppDurations.apiTimeout),
     ).timeout(AppDurations.apiTimeout);
@@ -48,7 +53,11 @@ class ApiService {
 
     final json =
         jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
-    return parse(imageBytes, json, DateTime.now());
+    return parse(
+      photos.first,
+      json,
+      DateTime.now(),
+    ).copyWith(extraImages: photos.sublist(1));
   }
 
   /// Sunucu cevabını [ScanResult]'a çevirir. Bozuk cevapta FormatException.
@@ -75,11 +84,14 @@ class ApiService {
           : QualityReport.fromJson(quality),
       heatmap: heatmap == null ? null : base64Decode(heatmap),
       time: time,
+      isUncertain: json['uncertain'] as bool? ?? false,
+      photoCount: json['photo_count'] as int? ?? 1,
     );
   }
 
-  Future<ScanResult> _mock(Uint8List imageBytes) async {
+  Future<ScanResult> _mock(List<Uint8List> photos) async {
     await Future<void>.delayed(AppDurations.mockDelay);
+    final imageBytes = photos.first;
     return ScanResult(
       imageBytes: imageBytes,
       top3: _mockTop3,
@@ -87,6 +99,8 @@ class ApiService {
       quality: QualityReport(sharpnessOk: imageBytes.length.isEven),
       time: DateTime.now(),
       isSample: true,
+      photoCount: photos.length,
+      extraImages: photos.sublist(1),
     );
   }
 }
