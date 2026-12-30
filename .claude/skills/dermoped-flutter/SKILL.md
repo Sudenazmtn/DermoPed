@@ -48,7 +48,7 @@ Görev bir dosyayı, sınıfı, token'ı ya da anahtarı yeniden adlandırıyor 
 | Proje | dermi — DermoPed veri setiyle eğitilen modelin çocuk cilt ön tarama arayüzü |
 | Bağlam | Data Science dersi projesi, eğitim amaçlı; tıbbi tanı aracı değil |
 | Platform | Flutter, iOS + Android |
-| Backend | FastAPI model sunucusu `POST /predict` (şimdilik mock, `AppConstants.useMock`) |
+| Backend | FastAPI model sunucusu `POST /predict` (`server/`; varsayılan mock, `USE_MOCK=false` ile gerçek model) |
 | State | Cubit (`flutter_bloc`) + freezed state; `ViewStatus` enum'u |
 | DI | `get_it` — `DIManager` facade |
 | Routing | GoRouter + `go_router_builder` (typed route) |
@@ -112,7 +112,7 @@ features/<name>/
 ```
 
 - Cubit'siz ekran (Home, Quality, Info) yalnızca `view/` + `widget/` içerir.
-- Ekran kapsamlı cubit `BlocProvider(create:)` ile view'da oluşturulur; **global** olan yalnızca `HistoryCubit` (`cubit_registration.dart` + `app.dart`'ta `BlocProvider.value`).
+- Ekran kapsamlı cubit `BlocProvider(create:)` ile view'da oluşturulur; **global** olanlar yalnızca `AuthCubit` ve `HistoryCubit` (`cubit_registration.dart` + `app.dart`'ta `BlocProvider.value`).
 - Route tanımı `product/init/router/app_routes.dart`'a eklenir (`dermoped-ui` § 10).
 
 ---
@@ -155,7 +155,7 @@ Bu proje çocuk sağlığına dokunur. Aşağıdakiler **pazarlık konusu değil
 3. **Doktora yönlendirme.** Ciddi belirtiler için hekime başvurma önerisi (`info_whenDoctorText`) korunur.
 4. **İlaç / tedavi önerisi yok.** Bilgi kartları yalnızca "nasıl görünür" ve "ne zaman doktora"; ilaç adı, doz, ev tedavisi yazılmaz.
 5. **Olasılık dürüst gösterilir.** İlk 3 sınıf; yüzde yuvarlanır ama şişirilmez. Kalite düşükse kullanıcı önce Quality'yi görür. Isı haritası gerçek sonuçta yalnızca sunucu gönderdiyse; mock'ta "örnek veri" etiketiyle.
-6. **Fotoğraf cihazda kalır.** Görüntü yalnızca `AppConstants.baseUrl`'e gider. Analitik, üçüncü taraf servis, buluta yükleme eklenmez.
+6. **Fotoğraf izinsiz saklanmaz.** Analiz için `AppConstants.baseUrl`'e gider, sunucu saklamaz. Hesapta (Firestore) yalnızca açık rıza verenin fotoğrafı durur; rıza geri alınınca silinir. Analitik ya da başka üçüncü taraf servis eklenmez.
 7. **Kaynak belirtilir.** `common_datasetSource` ("DermoPed veri seti (CC BY 4.0)") Info'da kalır.
 
 Tıbbi içerik (`tr.json` → `condition_*`) değiştirilirken yalnızca görünüm tarifi yapılır; emin olunmayan tıbbi bilgi eklenmez.
@@ -211,7 +211,7 @@ View ve widget'lar **yalnızca** gösterir ve cubit metodunu çağırır:
 
 **Tıbbi içerik** (§ 7)
 12. Tanı / tedavi dili yok; uyarılar ve doktora yönlendirme duruyor
-13. Fotoğraf yalnızca model sunucusuna gidiyor
+13. Fotoğraf yalnızca model sunucusuna, rıza varsa kullanıcının hesabına gidiyor
 
 **Doğrulama**
 14. `dart format`, `flutter analyze`, `flutter test` temiz; generated kod senkron

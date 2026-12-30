@@ -12,7 +12,7 @@ Flutter uygulamasının (`lib/product/services/api_service.dart`) beklediği sö
 ## 1. Kurulum (bilgisayarında, bir kez)
 
 ```powershell
-cd C:\Users\Hp\Desktop\dermo_ped\server
+cd server
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt

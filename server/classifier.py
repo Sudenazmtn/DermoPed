@@ -7,6 +7,7 @@
   gerekmez ve ısı haritası için türev alınabilir.
 """
 import os
+import threading
 from pathlib import Path
 
 import numpy as np
@@ -95,15 +96,23 @@ class Classifier:
     def __init__(self):
         self.net, self.head = load_backbone(), SvmHead()
         self.classes = self.head.classes
+        # Isı haritası ortak modele geçici hook takar; aynı anda gelen başka bir istek
+        # o hook'lara karışmasın diye model tek seferde tek işte kullanılır.
+        self._lock = threading.Lock()
 
     @torch.no_grad()
     def predict(self, squares: list[Image.Image]) -> np.ndarray:
         """Aynı lekenin fotoğrafları -> fotoğraf başına olasılıklar (n, 9)."""
         x = torch.stack([to_input(s) for s in squares]).to(DEVICE)
-        return self.head.probs(self.head.margins(self.net(x))).cpu().numpy()
+        with self._lock:
+            return self.head.probs(self.head.margins(self.net(x))).cpu().numpy()
 
     def heatmap(self, square: Image.Image, class_index: int) -> np.ndarray:
         """Seçilen sınıf için dikkat x gradyan haritası (Chefer vd. 2021), 16x16, 0-1 arası."""
+        with self._lock:
+            return self._heatmap(square, class_index)
+
+    def _heatmap(self, square: Image.Image, class_index: int) -> np.ndarray:
         attentions, norms, handles = [], [], []
 
         def keep(_module, _inputs, output):

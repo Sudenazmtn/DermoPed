@@ -24,11 +24,16 @@ class HistoryStorageService implements HistoryStore {
   HistoryStorageService({
     Future<Directory> Function()? directory,
     String? owner,
-  }) : _directory = directory ?? (() => _defaultDirectory(owner));
+  }) : place = owner == null ? _placePrefix : '$_placePrefix/$owner',
+       _directory = directory ?? (() => _defaultDirectory(owner));
+
+  @override
+  final String place;
 
   final Future<Directory> Function() _directory;
   Directory? _cached;
 
+  static const String _placePrefix = 'device';
   static const String _indexName = 'history.json';
   static const String _tempSuffix = '.tmp';
   static const String _imageSuffix = '_image.jpg';
@@ -124,6 +129,9 @@ class HistoryStorageService implements HistoryStore {
 
     await _deleteOrphans(dir, {for (final e in entries) e.id});
   }
+
+  @override
+  Future<void> clear() => save(const []);
 
   Map<String, Object?> _toJson(HistoryEntry e) => {
     _kId: e.id,

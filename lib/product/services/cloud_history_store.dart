@@ -42,6 +42,9 @@ class CloudHistoryStore implements HistoryStore {
   bool get reportsErrors => true;
 
   @override
+  String get place => _scans.path;
+
+  @override
   Future<List<HistoryEntry>> load() async {
     final snapshot = await _scans
         .orderBy(_kTime, descending: true)
@@ -80,6 +83,18 @@ class CloudHistoryStore implements HistoryStore {
       for (final id in _known.keys.toList())
         if (!keep.contains(id)) _delete(id),
     ]);
+  }
+
+  /// Listeyi sunucudan okur: geçmiş bu oturumda yüklenememiş olsa bile hesapta
+  /// fotoğraf kalmaz. İnternet yoksa hata verir, hiçbir şey silinmiş sayılmaz.
+  @override
+  Future<void> clear() async {
+    final snapshot = await _scans
+        .get(const GetOptions(source: Source.server))
+        .orNetworkError();
+    await Future.wait([for (final doc in snapshot.docs) doc.reference.delete()])
+        .orNetworkError();
+    _known.clear();
   }
 
   bool _sameFlags(HistoryEntry a, HistoryEntry b) =>
