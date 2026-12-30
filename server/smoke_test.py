@@ -8,6 +8,7 @@ Kullanım:
 import base64
 import io
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -59,4 +60,10 @@ with TestClient(service.app) as client:
     many = client.post("/predict", files=[("file", ("x.jpg", data, "image/jpeg"))] * (service.MAX_PHOTOS + 1))
     assert many.status_code == 400, many.status_code
     print("çok fazla fotoğraf -> 400: ok")
+
+    with ThreadPoolExecutor(4) as pool:
+        same = list(pool.map(
+            lambda _: client.post("/predict", files={"file": ("scan.jpg", data, "image/jpeg")}), range(4)))
+    assert [s.status_code for s in same] == [200] * 4, [s.status_code for s in same]
+    print("aynı anda 4 istek: ok")
 print("\nTÜM KONTROLLER GEÇTİ")
