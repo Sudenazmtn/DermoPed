@@ -1,5 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../product/components/app_bar/screen_header.dart';
 import '../../../product/components/feedback/disclaimer.dart';

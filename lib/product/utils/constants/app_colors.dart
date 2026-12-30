@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tasarımdaki renk paleti; renk literal'i yalnızca bu dosyada yazılır.
 class AppColors {

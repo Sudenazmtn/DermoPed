@@ -17,7 +17,7 @@
 - **Routing:** GoRouter + `go_router_builder` (typed route'lar, `app_routes.g.dart`).
 - **Localization:** `easy_localization` — yalnızca `tr`; `LocaleKeys` üretilir. Kodda hiçbir kullanıcı metni literal yazılmaz.
 - **Serialization:** freezed + `json_serializable` (`ClassScore`, `QualityReport`).
-- **Tema:** Material 3, tek light tema; `AppColors` + `AppTheme.display / body` (Google Fonts: Bricolage Grotesque + DM Sans).
+- **Tema:** Material 3 (`material_ui` paketi; `package:flutter/material.dart` import edilmez), tek light tema; `AppColors` + `AppTheme.display / body` (Google Fonts: Bricolage Grotesque + DM Sans).
 - **Sabitler:** Çıplak sayı yok — `AppConstants` (iş kuralları) + token sınıfları (`AppSizes`, `AppPaddings`, `AppRadius`, `AppIconSizes`, `AppFontSizes`, `AppRatios`, `AppDurations`, `AppAngles`, `AppColors`).
 - **Linter:** `flutter_lints`.
 

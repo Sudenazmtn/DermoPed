@@ -54,7 +54,7 @@ Görev bir dosyayı, sınıfı, token'ı ya da anahtarı yeniden adlandırıyor 
 | Routing | GoRouter + `go_router_builder` (typed route) |
 | Localization | `easy_localization` — yalnızca `tr`; `LocaleKeys` |
 | Serialization | freezed + `json_serializable` |
-| Tema | Material 3, light; `AppColors`, `AppTheme.display / body` |
+| Tema | Material 3 (`material_ui`; `package:flutter/material.dart` import edilmez), light; `AppColors`, `AppTheme.display / body` |
 | Sabitler | `AppConstants` + token sınıfları (`utils/constants/`) |
 | Linter | `flutter_lints` |
 | Code generation | `build_runner` (freezed, json_serializable, go_router_builder) + `easy_localization:generate` |
