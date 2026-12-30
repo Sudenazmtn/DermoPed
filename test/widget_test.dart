@@ -33,12 +33,22 @@ ScanResult _scan({bool sharp = true, DateTime? time}) => ScanResult(
 final class _MemoryStore implements HistoryStore {
   List<HistoryEntry> entries = const [];
   bool fails = false;
+  bool failsToLoad = false;
 
   @override
   bool get reportsErrors => false;
 
   @override
-  Future<List<HistoryEntry>> load() async => entries;
+  String get place => '${identityHashCode(this)}';
+
+  @override
+  Future<List<HistoryEntry>> load() async {
+    if (failsToLoad) throw StateError('okunamadı');
+    return entries;
+  }
+
+  @override
+  Future<void> clear() => save(const []);
 
   @override
   Future<void> save(List<HistoryEntry> entries) async {
@@ -211,6 +221,36 @@ void main() {
     await cubit.moveTo(account);
     expect(account.entries.length, 1);
     expect(device.entries, isEmpty);
+    expect(cubit.state.items.length, 1);
+  });
+
+  test('yüklenememiş geçmiş de taşınır, eski depoda kalmaz', () async {
+    final account = _MemoryStore();
+    final device = _MemoryStore();
+    final cubit = HistoryCubit();
+    await cubit.open(account);
+    cubit.add(_scan(), completed: true);
+    await cubit.open(null);
+
+    account.failsToLoad = true;
+    await cubit.open(account);
+    expect(cubit.state.items, isEmpty);
+    await expectLater(cubit.moveTo(device), throwsStateError);
+    expect(account.entries.length, 1);
+
+    account.failsToLoad = false;
+    await cubit.moveTo(device);
+    expect(device.entries.length, 1);
+    expect(account.entries, isEmpty);
+  });
+
+  test('aynı yere yeniden taşıma geçmişi silmez', () async {
+    final device = _MemoryStore();
+    final cubit = HistoryCubit();
+    await cubit.open(device);
+    cubit.add(_scan(), completed: true);
+    await cubit.moveTo(device);
+    expect(device.entries.length, 1);
     expect(cubit.state.items.length, 1);
   });
 

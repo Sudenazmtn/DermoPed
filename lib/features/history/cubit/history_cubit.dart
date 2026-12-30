@@ -36,19 +36,23 @@ final class HistoryCubit extends Cubit<HistoryState> {
   }
 
   /// Geçmişi [target] deposuna taşır, başarılı olursa eskisinden siler.
+  /// Eski depo yeniden okunur; açılışta yüklenememiş kayıtlar da taşınır.
   /// Hata yukarı fırlar; o durumda eski depo kullanılmaya devam eder.
   Future<void> moveTo(HistoryStore? target) async {
     await _lastWrite;
-    final existing = await target?.load() ?? const <HistoryEntry>[];
+    final source = _storage;
+    // Önceki deneme yarıda kaldıysa geçmiş zaten oradadır; silinmesin.
+    if (source?.place == target?.place) return;
+    final existing = [...?await source?.load(), ...?await target?.load()];
     final known = {for (final e in state.items) e.id};
     final merged = [
       ...state.items,
       for (final e in existing)
-        if (!known.contains(e.id)) e,
+        if (known.add(e.id)) e,
     ]..sort((a, b) => b.result.time.compareTo(a.result.time));
     final items = _limited(merged);
     await target?.save(items);
-    await _storage?.save(const []);
+    await source?.clear();
     _storage = target;
     if (!isClosed) emit(state.copyWith(items: items, errorMessage: null));
   }
