@@ -1,6 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'features/auth/cubit/auth_cubit.dart';
 import 'features/history/cubit/history_cubit.dart';
@@ -24,7 +24,12 @@ final class App extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         routerConfig: appRouter,
-        localizationsDelegates: context.localizationDelegates,
+        // easy_localization eski Material metinlerini verir; material_ui
+        // pencereleri ve metin alanları kendi Türkçe metinlerini ister.
+        localizationsDelegates: [
+          ...context.localizationDelegates,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
         supportedLocales: context.supportedLocales,
         locale: context.locale,
       ),

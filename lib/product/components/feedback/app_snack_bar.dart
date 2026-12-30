@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Kısa geri bildirim; feature kodu `ScaffoldMessenger`'ı doğrudan çağırmaz.
 class AppSnackBar {
