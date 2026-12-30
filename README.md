@@ -3,6 +3,23 @@
 DermoPed veri setiyle eğitilen modelin arayüzü: çocuklarda sık görülen 9 cilt
 durumu için fotoğraftan ön tarama. Data Science dersi projesi; tıbbi tanı aracı değildir.
 
+> **In English:** Dermi is a Flutter app that gives a first screening for nine common skin
+> conditions in children from up to three photos. A FastAPI server runs a DINOv2 + SVM model
+> trained on the public DermoPed dataset and returns the top three classes with a heatmap. We tested
+> it on patients the model had never seen: 54% accuracy with three photos, and the correct class is in
+> the top three for 83% of patients. It is a course project, not a diagnostic tool.
+> Training details: [ml/README.md](ml/README.md).
+
+**Ekip:** Sudenaz Metin · Sevdenur Arduç · Melike Başkan
+
+| Ana sayfa | Fotoğraf ekleme | Sonuç ve ısı haritası | "Emin değil" uyarısı |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screens/home.png" width="190" alt="Dermi ana sayfası"> | <img src="docs/screens/capture.png" width="190" alt="Üç fotoğraf eklenmiş kamera ekranı"> | <img src="docs/screens/result.png" width="190" alt="Isı haritası ve en olası 3 durum"> | <img src="docs/screens/uncertain.png" width="190" alt="Modelin emin olmadığı sonuç ekranı"> |
+
+Görseller demo videosundan alındı: ekranlar uygulamanın kodundan yeniden çizildi, sonuçlar gerçek
+modelin cevabıdır. Üçüncü ekranda model doğru bildi (ürtiker). Dördüncüde yanıldı: gerçek durum su
+çiçeğiydi ve uygulama emin olmadığını söyledi.
+
 | Klasör | İçerik |
 |---|---|
 | `lib/` | Flutter uygulaması (Dermi) |
@@ -88,8 +105,10 @@ Ayrıntılar: [ml/README.md](ml/README.md).
 
 - Firebase Authentication (e-posta / şifre) ya da hesapsız **misafir** kullanım.
 - Kayıtta aydınlatma metni ve ayrı bir açık rıza kutusu vardır (`lib/product/data/legal_texts.dart`).
-- Kullanıcı onay verirse taramaları (fotoğraflar, ısı haritası, sonuç, tarih) Firestore'da
-  `users/{uid}/scans` altında saklanır; vermezse yalnızca cihazda kalır. Kurallar: `firestore.rules`.
+  Hesap açmak için rıza gerekir; rıza vermeyen uygulamayı misafir olarak kullanır.
+- Rıza verenin taramaları (fotoğraflar, ısı haritası, sonuç, tarih) Firestore'da
+  `users/{uid}/scans` altında saklanır; misafirin ve rızasını geri alanın taramaları yalnızca
+  cihazda kalır. Kurallar: `firestore.rules`.
 - **Hesabım** ekranından onay geri alınabilir, hesap ve bütün veriler silinebilir.
 
 ## Durum
@@ -101,4 +120,10 @@ Ayrıntılar: [ml/README.md](ml/README.md).
 - [x] iOS için Info.plist kamera ve galeri izin metinleri, Android kamera izni
 - [x] Android'de http (https olmayan) sunucu için `usesCleartextTraffic`
 
-Veri seti: [DermoPed](https://doi.org/10.5281/zenodo.20829589), CC BY 4.0.
+## Lisans
+
+- Kod: [MIT](LICENSE).
+- Veri seti: [DermoPed](https://doi.org/10.5281/zenodo.20829589), CC BY 4.0. Veri seti bu
+  repoda yoktur; yalnızca yukarıdaki ekranlarda birkaç fotoğrafı görünür (kırpıldı, birine ısı
+  haritası eklendi). `server/model/dermi_head.npz` bu veriyle eğitilmiştir.
+- DINOv2 ağırlıkları (Meta, Apache 2.0) repoda yoktur, sunucu ilk açılışta indirir.

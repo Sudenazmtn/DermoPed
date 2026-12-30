@@ -17,28 +17,33 @@ Bu skill `dermoped-flutter` çekirdek kurallarının parçasıdır; çekirdek ku
 
 | Katman | Dosya | Görev |
 |---|---|---|
-| DI | `lib/product/init/di/di_manager.dart` | Tek erişim noktası: `DIManager.apiService`, `.imagePickerService`, `.historyStorageService`, `.historyCubit` |
+| DI | `lib/product/init/di/di_manager.dart` | Tek erişim noktası: `DIManager.apiService`, `.cameraService`, `.imagePickerService`, `.authCubit`, `.historyCubit` |
 | Sunucu | `lib/product/services/api_service.dart` | Görüntüyü gönderir, cevabı `ScanResult`'a çevirir. `http` yalnızca burada |
 | Kamera / galeri | `lib/product/services/image_picker_service.dart` | `image_picker` yalnızca burada; iptalde `null` |
-| Geçmiş deposu | `lib/product/services/history_storage_service.dart` | `load` / `save`; uygulama belge klasöründe `history/`: `<id>_image.jpg`, `<id>_heat.png` + `history.json`. `path_provider` yalnızca burada |
+| Hesap | `lib/product/services/auth_service.dart` | Firebase Authentication + `users/{uid}`; `AuthCubit` kullanır |
+| Geçmiş arayüzü | `lib/product/services/history_store.dart` | `load` / `save` / `clear` / `place`; iki uygulaması var |
+| Geçmiş (hesap) | `lib/product/services/cloud_history_store.dart` | Firestore `users/{uid}/scans`; yalnızca rıza verende |
+| Geçmiş (cihaz) | `lib/product/services/history_storage_service.dart` | Uygulama belge klasöründe `history/`: `<id>_image.jpg`, `<id>_heat.png` + `history.json`. `path_provider` yalnızca burada |
 | Modeller | `lib/product/models/` | freezed: `ClassScore`, `QualityReport` (json), `ScanResult`, `HistoryEntry`; `ConditionInfo` (anahtar tutar) |
 | Statik içerik | `lib/product/data/conditions.dart` | `allConditions`, `conditionOf(key)`, `modelStats` |
 | Hata | `lib/product/utils/error/` | `ApiException`, `ErrorMessageMapper` |
 
 **Yeni servis:** `product/services/<ad>_service.dart` → `service_registration.dart`'ta `registerLazySingleton` → `DIManager`'a getter. Kullanım her yerde `DIManager.xService`; `XService()` kurucusu feature kodunda yazılmaz.
 
-**Yeni global cubit:** yalnızca uygulama boyunca yaşayan ve birden çok ekranın okuduğu state için (bugün yalnızca `HistoryCubit`): `cubit_registration.dart` + `DIManager` getter + `app.dart`'ta `BlocProvider.value`. Ekran kapsamlı cubit'ler DI'a kaydedilmez.
+**Yeni global cubit:** yalnızca uygulama boyunca yaşayan ve birden çok ekranın okuduğu state için (bugün `AuthCubit` ve `HistoryCubit`): `cubit_registration.dart` + `DIManager` getter + `app.dart`'ta `BlocProvider.value`. Ekran kapsamlı cubit'ler DI'a kaydedilmez.
 
 ### 11.2 Model Sunucusu Sözleşmesi
 
 ```
-POST {AppConstants.baseUrl}/predict      multipart/form-data, alan adı "file" (scan.jpg)
+POST {AppConstants.baseUrl}/predict      multipart/form-data, alan adı "file" (scan.jpg), 1-5 kez
 
 200 OK
 {
   "top3": [{"class": "chickenpox", "prob": 0.72}, ...],   zorunlu, en az 1 eleman
+  "uncertain": false,        opsiyonel, en yüksek olasılık 0,40'ın altındaysa true
+  "photo_count": 3,          opsiyonel
   "quality": {"brightness_ok": true, "sharpness_ok": false, "contrast_ok": true},   opsiyonel
-  "heatmap_png_base64": "..."                              opsiyonel, Grad-CAM PNG
+  "heatmap_png_base64": "..."                              opsiyonel, ilk fotoğrafın dikkat x gradyan haritası
 }
 ```
 
@@ -50,8 +55,8 @@ POST {AppConstants.baseUrl}/predict      multipart/form-data, alan adı "file" (
 #### Mock / gerçek mod (`AppConstants`)
 
 ```dart
-static const bool useMock = true;                 // sunucu hazır olunca false
-static const String baseUrl = 'http://10.0.2.2:8000';
+static const bool useMock = bool.fromEnvironment('USE_MOCK', defaultValue: true);
+static const String baseUrl = String.fromEnvironment('API_BASE_URL', ...);   // varsayılan yerel sunucu
 ```
 
 - Android emülatöründe `10.0.2.2`; gerçek telefonda bilgisayarın yerel IP'si.
@@ -123,7 +128,8 @@ final class XCubit extends Cubit<XState> {
 - `add(result, completed:)` en yeniyi başa ekler; `complete(result)`, `toggleSaved(result)` kaydı **nesne kimliğiyle** (`identical`) bulur; `setFilter(filter)`.
 - `HistoryState.filtered({now})` hafta filtresinde `AppConstants.weekDays`; `entryOf`, `isSaved`, `emptyKey`.
 - `remove(result)` tek kaydı, `clear()` hepsini siler (dosyalarıyla birlikte).
-- **Kalıcı, yalnızca cihazda** (`dermoped-flutter` § 7.6): cubit DI'da `HistoryCubit(storage: HistoryStorageService)` ile kurulur, `main.dart` açılışta `load()` çağırır; her değişiklik sırayla `save` edilir. `storage` verilmeyen cubit (testler) yalnızca bellekte çalışır. Mock (`isSample`) sonuçlar da saklanır.
+- **Kalıcı** (`dermoped-flutter` § 7.6): depoyu `AuthCubit` seçer (`open`): rıza varsa hesap, yoksa cihaz, tarayıcıda rıza yoksa yalnızca bellek. Her değişiklik sırayla `save` edilir.
+- `moveTo(target)` rıza değişince geçmişi taşır: eski depoyu yeniden okur, hedefe yazar, sonra eskisini `clear` ile boşaltır. Mock (`isSample`) sonuçlar da saklanır.
 - `HistoryEntry.id` (`HistoryEntry.idOf`: tarama zamanı, mikrosaniye) kaydı dosyalarına bağlar.
 - Sınır `AppConstants.historyLimit` (50): aşılınca kaydedilmemiş en eski tarama, hepsi kaydedilmişse en eskisi atılır; yeni eklenen hiç atılmaz.
 - Disk hatası cubit'te yalnızca `debugPrint`; kullanıcıya mesaj gösterilmez, bellekteki geçmiş çalışmaya devam eder.
@@ -160,7 +166,7 @@ Yeni hata tipi: `ErrorMessageMapper.keyFor`'a case + `tr.json`'a `errors_*` anah
 
 ### T2. Gerçek sunucuya geçiş
 
-1. `AppConstants.useMock = false`, `baseUrl` sunucu adresi (commit'e gizli bilgi konmaz; yalnızca yerel ağ adresi).
+1. `--dart-define=USE_MOCK=false`, telefonda ayrıca `--dart-define=API_BASE_URL=http://BILGISAYAR_IP:8000` (commit'e gizli bilgi ya da kişisel IP konmaz).
 2. İzinler hazır (§ 11.7); https ise Android cleartext ayarını kaldır.
 3. Akışları dene: başarılı tahmin, düşük kalite, sunucu kapalı (`errors_network`), yavaş ağ (`errors_timeout`), bozuk cevap.
 4. Sınıf anahtarlarının § 11.3 ile eşleştiğini kontrol et.
